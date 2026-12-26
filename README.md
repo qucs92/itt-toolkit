@@ -4,7 +4,7 @@ Chạy tại thư mục repo trên Windows. Chuẩn bị `audio/voice.wav`, `scr
 
 ```powershell
 # Tạo lại mốc từ khi đổi giọng đọc (cần faster-whisper)
-py -3.13 words.py
+.\.venv-sub\Scripts\python.exe words.py
 # Kiểm tra neo kịch bản và timeline
 py -3.13 timeline.py
 # Xem trước các góc quay (tùy chọn)
@@ -15,6 +15,10 @@ py -3.13 film.py
 py -3.13 film.py resume
 # Ghép phụ đề và giọng đọc thành final_test.mp4
 .\.venv-sub\Scripts\python.exe subtitles.py
+# Kiểm tra video và âm thanh
+py -3.13 qc.py
 ```
 
 Giữ `audio/words.json` nếu mốc từ hiện tại đã khớp giọng đọc. `check.py` nhận các mốc giây để chụp kiểm tra, còn `walkcheck.py` kiểm tra các đoạn đi bộ. Cả hai đều điều khiển Studio.
+
+Nếu không có lệnh `py`, dùng `.\.venv-sub\Scripts\python.exe` thay cho `py -3.13`. QC yêu cầu 1080x1920, 30 fps, lệch thời lượng tối đa 0,1 giây, âm lượng −14 ±2 LUFS và đỉnh tối đa −1 dBTP. QC báo đoạn đen từ 0,1 giây và đứng hình trên 2 giây. Mã thoát khác 0 khi có lỗi.

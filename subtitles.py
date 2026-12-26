@@ -83,15 +83,35 @@ for c, ch in enumerate(chunks):
     for j, i in enumerate(ch):
         a = words[i]["start"]
         b = words[ch[j + 1]]["start"] if j + 1 < len(ch) else end
-        text = " ".join("{\c&H00FFFF&}" + script[x] + "{\c&HFFFFFF&}" if x == i else script[x] for x in ch)
+        text = " ".join(r"{\c&H00FFFF&}" + script[x] + r"{\c&HFFFFFF&}" if x == i else script[x] for x in ch)
         lines.append(f"Dialogue: 0,{ts(a)},{ts(b)},Sub,{text}")
     print(f"{words[ch[0]]['start']:5.2f}  " + " ".join(script[x] for x in ch))
 
 Path("audio/subs.ass").write_text("\n".join(lines), encoding="utf-8-sig")
 
+preprocess = "acompressor=threshold=0.03:ratio=3:attack=2:release=100,"
+measurement = subprocess.run(
+    ["ffmpeg", "-hide_banner", "-nostats", "-i", "audio/voice.wav",
+     "-af", preprocess + "loudnorm=I=-14:TP=-1.8:LRA=11:print_format=json", "-f", "null", "-"],
+    capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
+match = re.search(r'\{\s*"input_i".*?\}', measurement.stderr, re.S)
+if not match:
+    sys.exit("Không đọc được kết quả đo loudnorm.")
+levels = json.loads(match.group())
+for key in ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset"):
+    if not math.isfinite(float(levels[key])):
+        sys.exit("Giá trị loudnorm không hợp lệ: " + key)
+print("Lượt đo loudnorm:", levels["input_i"], "LUFS,", levels["input_tp"], "dBTP")
+normalization = (
+    preprocess + "loudnorm=I=-14:TP=-1.8:LRA=11"
+    f":measured_I={levels['input_i']}:measured_TP={levels['input_tp']}"
+    f":measured_LRA={levels['input_lra']}:measured_thresh={levels['input_thresh']}"
+    f":offset={levels['target_offset']}:linear=true"
+)
+
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", "clip.mp4",
     "-i", "audio/voice.wav", "-map", "0:v", "-map", "1:a",
     "-vf", "scale=1080:1920,ass=audio/subs.ass",
-    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-af", normalization, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
     "-t", str(duration), "final_test.mp4"], check=True)
 print("Done: final_test.mp4", duration, "s")

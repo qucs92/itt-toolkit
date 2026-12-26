@@ -12,6 +12,7 @@ Tham khảo: https://github.com/laSenu/roblox-in-this-town. Chất lượng mụ
 ## Môi trường
 - Windows, PowerShell 5.1. Thư mục repo: `C:\AI\roblox-in-this-town\toolkit`.
 - Chạy bằng `py -3.13`. Phụ đề dùng `.\.venv-sub\Scripts\python.exe`. Có ffmpeg.
+- Nếu không có lệnh `py`, dùng `.\.venv-sub\Scripts\python.exe`.
 - `audio\voice.wav` không nằm trong git.
 - Studio điều khiển qua MCP (`studio.py`). Mở đúng 1 cửa sổ, không che.
 
