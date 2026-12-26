@@ -1,11 +1,13 @@
 import difflib, json, math, os, re, subprocess, sys, unicodedata
 from pathlib import Path
+from project import select_cli
 
 os.chdir(Path(__file__).parent)
-script = Path("script.txt").read_text(encoding="utf-8-sig").split()
-heard = json.loads(Path("audio/words.json").read_text(encoding="utf-8"))
+project = select_cli()
+script = project.script.read_text(encoding="utf-8-sig").split()
+heard = json.loads(project.words.read_text(encoding="utf-8"))
 duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
-    "format=duration", "-of", "csv=p=0", "audio/voice.wav"]).decode().strip())
+    "format=duration", "-of", "csv=p=0", str(project.voice)]).decode().strip())
 
 def norm(w):
     return re.sub(r"[^\w]", "", unicodedata.normalize("NFC", w).lower())
@@ -87,11 +89,11 @@ for c, ch in enumerate(chunks):
         lines.append(f"Dialogue: 0,{ts(a)},{ts(b)},Sub,{text}")
     print(f"{words[ch[0]]['start']:5.2f}  " + " ".join(script[x] for x in ch))
 
-Path("audio/subs.ass").write_text("\n".join(lines), encoding="utf-8-sig")
+project.subtitles.write_text("\n".join(lines), encoding="utf-8-sig")
 
 preprocess = "acompressor=threshold=0.03:ratio=3:attack=2:release=100,"
 measurement = subprocess.run(
-    ["ffmpeg", "-hide_banner", "-nostats", "-i", "audio/voice.wav",
+    ["ffmpeg", "-hide_banner", "-nostats", "-i", str(project.voice),
      "-af", preprocess + "loudnorm=I=-14:TP=-1.8:LRA=11:print_format=json", "-f", "null", "-"],
     capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
 match = re.search(r'\{\s*"input_i".*?\}', measurement.stderr, re.S)
@@ -109,9 +111,9 @@ normalization = (
     f":offset={levels['target_offset']}:linear=true"
 )
 
-subprocess.run(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", "clip.mp4",
-    "-i", "audio/voice.wav", "-map", "0:v", "-map", "1:a",
-    "-vf", "scale=1080:1920,ass=audio/subs.ass",
+subprocess.run(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", str(project.clip),
+    "-i", str(project.voice), "-map", "0:v", "-map", "1:a",
+    "-vf", f"scale=1080:1920,ass={project.subtitles.as_posix()}",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-af", normalization, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
-    "-t", str(duration), "final_test.mp4"], check=True)
-print("Done: final_test.mp4", duration, "s")
+    "-t", str(duration), str(project.final)], check=True)
+print("Done:", project.final, duration, "s")

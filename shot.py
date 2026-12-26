@@ -1,6 +1,9 @@
 # shot.py: dua frame(t) vao Studio, chup moi goc may 1 anh -> preview\shots.jpg
 import shutil, subprocess, time
 from pathlib import Path
+from project import current, select_cli
+if __name__ == "__main__":
+    select_cli()
 from studio import Studio
 from rig import BUILD, POSE
 from town import TOWN
@@ -28,6 +31,7 @@ local cam = CFrame.lookAt(Vector3.new(%s), Vector3.new(%s))
 local function bar(w, h, x, y)
     local p = Instance.new("Part") p.Anchored = true p.CanCollide = false
     p.Size = Vector3.new(w, h, 0.05) p.CFrame = cam * CFrame.new(x, y, -2)
+    p:SetAttribute("WindowX", x) p:SetAttribute("WindowY", y)
     p.Color = Color3.fromRGB(70, 45, 30) p.Material = Enum.Material.Wood p.Parent = win
 end
 bar(0.16, 3, 0.69, 0) bar(0.16, 3, -0.69, 0)
@@ -114,6 +118,13 @@ def apply(s, f):
                "CFrame.new(%.3f, 3, %.3f) * CFrame.Angles(0, math.rad(%.3f), 0) return \"ok\"" % (x, z, yaw))
     s.luau(SCENE % (f["light"], "true" if f["window"] else "false",
                     *f["hero"]["at"], *f["hero"]["head"], *f["friend"]["at"], *f["friend"]["head"]))
+    if f["window"]:
+        pos, look = f["cam"]
+        s.luau("local cam = CFrame.lookAt(Vector3.new(%.4f, %.4f, %.4f), "
+               "Vector3.new(%.4f, %.4f, %.4f)) "
+               "for _, p in ipairs(workspace.ITT_Set.Window:GetChildren()) do "
+               "p.CFrame = cam * CFrame.new(p:GetAttribute(\"WindowX\"), p:GetAttribute(\"WindowY\"), -2) "
+               "end return \"ok\"" % (*pos, *look))
 
 def is_black(path):
     import re
@@ -124,7 +135,7 @@ def is_black(path):
     return float(v["YHIGH"]) - float(v["YLOW"]) <= 6
 
 def main():
-    out = Path(__file__).parent / "preview" / "shots"
+    out = Path(__file__).resolve().parent / current().preview / "shots"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     win = next(s for s in SHOTS if s.get("window"))["cam"]

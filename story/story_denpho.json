@@ -1156,37 +1156,43 @@
       "at": "Tôi kéo vali bước vào",
       "who": "hero",
       "pose": "idle",
-      "face": "happy"
+      "face": "happy",
+      "hold": 1.5
     },
     {
       "at": "Hàng xóm áo vàng đứng",
       "who": "friend",
       "pose": "wave",
-      "face": "happy"
+      "face": "happy",
+      "hold": 1.5
     },
     {
       "at": "Anh ta chỉ vào cột",
       "who": "friend",
       "pose": "point",
-      "face": "neutral"
+      "face": "neutral",
+      "hold": 1.5
     },
     {
       "at": "Tôi nhún vai cười nhẹ,",
       "who": "hero",
       "pose": "shrug",
-      "face": "neutral"
+      "face": "neutral",
+      "hold": 1.5
     },
     {
       "at": "Anh thì thầm rằng ai",
       "who": "friend",
       "pose": "whisper",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Anh ta còn dặn đừng",
       "who": "friend",
       "pose": "whisper",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Tôi bước vào nhà, đứng",
@@ -1198,13 +1204,15 @@
       "at": "Một chiếc móc khóa rơi",
       "who": "hero",
       "pose": "point",
-      "face": "neutral"
+      "face": "neutral",
+      "hold": 1.5
     },
     {
       "at": "Hàng xóm áo vàng lại",
       "who": "friend",
       "pose": "sad",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Đêm xuống, ánh đèn phố",
@@ -1216,103 +1224,120 @@
       "at": "Tôi đứng cạnh cửa sổ,",
       "who": "hero",
       "pose": "startle",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Bóng người áo đỏ khẽ",
       "who": "double",
       "pose": "wave",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Tôi lùi lại sau rèm,",
       "who": "hero",
       "pose": "idle",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Anh áo vàng xuất hiện",
       "who": "friend",
       "pose": "point",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Anh thì thầm dặn tuyệt",
       "who": "friend",
       "pose": "whisper",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Tôi tự tay gạt công",
       "who": "hero",
       "pose": "point",
-      "face": "neutral"
+      "face": "neutral",
+      "hold": 1.5
     },
     {
       "at": "Đèn phố bật sáng lại",
       "who": "double",
       "pose": "startle",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Tôi chạy ra hiên nhà,",
       "who": "hero",
       "pose": "idle",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Anh áo vàng chỉ vào",
       "who": "friend",
       "pose": "point",
-      "face": "sad"
+      "face": "sad",
+      "hold": 1.5
     },
     {
       "at": "Tôi thấy buồn vì căn",
       "who": "hero",
       "pose": "sad",
-      "face": "sad"
+      "face": "sad",
+      "hold": 1.5
     },
     {
       "at": "Tôi bước nhanh ra phố,",
       "who": "hero",
       "pose": "idle",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Chiếc móc khóa ban trưa",
       "who": "hero",
       "pose": "point",
-      "face": "neutral"
+      "face": "neutral",
+      "hold": 1.5
     },
     {
       "at": "Tôi nhún vai tự trấn",
       "who": "hero",
       "pose": "shrug",
-      "face": "happy"
+      "face": "happy",
+      "hold": 1.5
     },
     {
       "at": "Tôi chợt nhớ lời dặn,",
       "who": "hero",
       "pose": "think",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Tôi cúi nhặt chiếc móc",
       "who": "hero",
       "pose": "pickup",
-      "face": "neutral"
+      "face": "neutral",
+      "hold": 1.5
     },
     {
       "at": "Một vệt xích mờ hiện",
       "who": "hero",
       "pose": "startle",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Tôi lê bước tới trạm",
       "who": "hero",
       "pose": "idle",
-      "face": "sad"
+      "face": "sad",
+      "hold": 1.5
     },
     {
       "at": "Không có chuyến xe nào",
@@ -1324,19 +1349,22 @@
       "at": "Tôi ngồi suy nghĩ tại",
       "who": "hero",
       "pose": "think",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Hàng xóm áo vàng bước",
       "who": "friend",
       "pose": "sad",
-      "face": "sad"
+      "face": "sad",
+      "hold": 1.5
     },
     {
       "at": "Anh chỉ ngược về phía",
       "who": "friend",
       "pose": "point",
-      "face": "sad"
+      "face": "sad",
+      "hold": 1.5
     },
     {
       "at": "Tôi quay lại phố, thấy",
@@ -1348,31 +1376,36 @@
       "at": "Bóng áo đỏ dưới đèn",
       "who": "double",
       "pose": "wave",
-      "face": "creepy"
+      "face": "creepy",
+      "hold": 1.5
     },
     {
       "at": "Tôi vẫy tay đáp lại",
       "who": "hero",
       "pose": "wave",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Lớp áo đỏ trên người",
       "who": "hero",
       "pose": "startle",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Tôi nhìn qua cửa sổ",
       "who": "hero",
       "pose": "point",
-      "face": "scared"
+      "face": "scared",
+      "hold": 1.5
     },
     {
       "at": "Bản thể áo đỏ mở",
       "who": "double",
       "pose": "idle",
-      "face": "neutral"
+      "face": "neutral",
+      "hold": 1.5
     },
     {
       "at": "Tôi bị giữ lại dưới",
@@ -1384,37 +1417,43 @@
       "at": "Hàng xóm áo vàng ăn",
       "who": "friend",
       "pose": "cheer",
-      "face": "creepy"
+      "face": "creepy",
+      "hold": 1.5
     },
     {
       "at": "Anh ta tháo sợi xích",
       "who": "friend",
       "pose": "point",
-      "face": "happy"
+      "face": "happy",
+      "hold": 1.5
     },
     {
       "at": "Tôi đứng dưới đèn, nhìn",
       "who": "hero",
       "pose": "sad",
-      "face": "sad"
+      "face": "sad",
+      "hold": 1.5
     },
     {
       "at": "Một chiếc vali khác lăn",
       "who": "hero",
       "pose": "idle",
-      "face": "sad"
+      "face": "sad",
+      "hold": 1.5
     },
     {
       "at": "Tôi vẫy tay chào người",
       "who": "hero",
       "pose": "wave",
-      "face": "creepy"
+      "face": "creepy",
+      "hold": 1.5
     },
     {
       "at": "Hàng xóm áo vàng thì",
       "who": "friend",
       "pose": "whisper",
-      "face": "creepy"
+      "face": "creepy",
+      "hold": 1.5
     },
     {
       "at": "Đèn phố vẫn sáng rực,",

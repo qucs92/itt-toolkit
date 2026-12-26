@@ -2,11 +2,15 @@
 import difflib, json, math, os, re, unicodedata
 from pathlib import Path
 from rig import POSES
+from project import current, select_cli
 
 HERE = Path(__file__).resolve().parent
-STORY_PATH = Path(os.environ.get("ITT_STORY", HERE / "story.json"))
-SCRIPT_PATH = Path(os.environ.get("ITT_SCRIPT", HERE / "script.txt"))
-DEFAULT_WORDS = HERE / "audio/words.json"
+if __name__ == "__main__":
+    select_cli()
+project = current()
+STORY_PATH = Path(os.environ.get("ITT_STORY", HERE / project.story))
+SCRIPT_PATH = Path(os.environ.get("ITT_SCRIPT", HERE / project.script))
+DEFAULT_WORDS = HERE / project.words
 WORDS_PATH = Path(os.environ.get("ITT_WORDS", SCRIPT_PATH.with_name("words.json")
                                 if "ITT_SCRIPT" in os.environ else DEFAULT_WORDS))
 if __name__ == "__main__":
@@ -76,6 +80,15 @@ def place(items):
 SHOTS = place(story["shots"])
 EVENTS = place(story["events"])
 MOVES = place(story["moves"])
+resets = []
+for i, event in enumerate(EVENTS):
+    if "hold" not in event:
+        continue
+    end = event["t"] + event["hold"]
+    following = next((e["t"] for e in EVENTS[i + 1:] if e["who"] == event["who"]), END)
+    if end < following and end < END:
+        resets.append({"who": event["who"], "t": end, "pose": "idle"})
+EVENTS = sorted(EVENTS + resets, key=lambda e: e["t"])
 SHOTS[0]["t"] = 0.0
 
 def smooth(x):

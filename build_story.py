@@ -72,7 +72,10 @@ def build(path):
         else:
             shot.update(angle=ANGLES[index % len(ANGLES)], who=actor)
         shots.append(shot)
-        events.append({"at": anchor, "who": actor, "pose": ACTION[action], "face": FACE[emotion]})
+        event = {"at": anchor, "who": actor, "pose": ACTION[action], "face": FACE[emotion]}
+        if action != "đứng":
+            event["hold"] = 1.5
+        events.append(event)
         if action == "đi":
             start = [target[0], target[1] + 2.4, target[2]]
             moves.append({"at": anchor, "who": actor, "dur": 1.2, "from": start, "to": target})

@@ -1,6 +1,8 @@
 
 import math, shutil, subprocess, sys, time
 from pathlib import Path
+from project import select_cli
+project = select_cli()
 from studio import Studio
 from rig import BUILD
 from town import TOWN
@@ -22,8 +24,8 @@ def state(s, t):
     return f
 
 seconds = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
-    "format=duration", "-of", "csv=p=0", "audio/voice.wav"]).decode().strip())
-out = Path("film_frames")
+    "format=duration", "-of", "csv=p=0", str(project.voice)]).decode().strip())
+out = project.frames
 RESUME = "resume" in sys.argv
 if not RESUME:
     shutil.rmtree(out, ignore_errors=True)
@@ -38,7 +40,7 @@ try:
     for mood in ("happy", "neutral", "scared", "sad", "angry", "creepy"):
         s.luau('for _, m in ipairs(workspace.ITT_Rig:GetChildren()) do '
                'm.Head.Face.Texture = m.Head:GetAttribute("%s") end return "ok"' % mood)
-        s.capture([10, 4.8, -5], [10, 4.5, 0], "film_warm.jpg")
+        s.capture([10, 4.8, -5], [10, 4.5, 0], str(project.warm))
         time.sleep(1.5)
     total, begin = math.ceil(FPS * seconds), time.time()
     for i in range(total):
@@ -61,6 +63,6 @@ try:
     state(s, 0)
 finally:
     s.close()
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", "film_frames/f%04d.jpg",
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", str(out / "f%04d.jpg"),
     "-vf", "crop=trunc(ih*9/16):ih,scale=1080:1920:flags=lanczos",
-    "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", "clip.mp4"], check=True)
+    "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(project.clip)], check=True)

@@ -7,6 +7,7 @@ import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
+from project import select_cli
 
 ROOT = Path(__file__).resolve().parent
 LENGTH_TOLERANCE = 0.1
@@ -60,11 +61,12 @@ def freeze_intervals(log, video_duration):
 
 
 def main():
+    project = select_cli()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("video", nargs="?", type=Path, default=ROOT / "final_test.mp4")
-    parser.add_argument("voice", nargs="?", type=Path, default=ROOT / "audio/voice.wav")
+    parser.add_argument("video", nargs="?", type=Path, default=ROOT / project.final)
+    parser.add_argument("voice", nargs="?", type=Path, default=ROOT / project.voice)
     args = parser.parse_args()
     failures = 0
 
