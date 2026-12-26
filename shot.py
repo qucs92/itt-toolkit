@@ -1,11 +1,12 @@
 # shot.py: dua frame(t) vao Studio, chup moi goc may 1 anh -> preview\shots.jpg
-import shutil, subprocess, time
+import math, shutil, subprocess, time
 from pathlib import Path
 from project import current, select_cli
 if __name__ == "__main__":
     select_cli()
 from studio import Studio
 from rig import BUILD, POSE
+from locations import floor_y
 from props import PROPS
 from location_check import SETUP as PLACE_SETUP, APPLY_MODE
 from timeline import SHOTS, END, frame
@@ -72,11 +73,42 @@ end
 return "ok"
 """
 
+WALKERS = """
+for _, w in ipairs({{"Walker1", "Friend", Color3.fromRGB(60, 160, 90), Color3.fromRGB(60, 60, 70)},
+        {"Walker2", "Hero", Color3.fromRGB(140, 90, 190), Color3.fromRGB(190, 170, 130)}}) do
+    local name, src, shirt, pants = table.unpack(w)
+    local o = workspace.ITT_Rig[src]
+    local m = o:Clone() m.Name = name
+    local top, bottom = o.Torso.Color, o["Left Leg"].Color
+    for _, p in ipairs(m:GetDescendants()) do
+        if p:IsA("BasePart") then
+            if p.Color == top then p.Color = shirt elseif p.Color == bottom then p.Color = pants end
+        end
+    end
+    m.HumanoidRootPart.CFrame = CFrame.new(200, 3, 200)
+    m.Parent = workspace.ITT_Rig
+end
+return "walkers ok"
+"""
+
+def walkers(s, f):
+    """Nguoi di duong: (x, z luc dau, toc do stud/giay theo +Z)."""
+    for name, x, z0, v in (("Walker1", 463, -52, 1.8), ("Walker2", 469, -34, -1.0)):
+        z = z0 + v * f["t"]
+        if not f["walkers"]:
+            x, z = 200, 200
+        ph = 2 * math.pi * abs(v) * f["t"] / 3.8
+        s.luau(WALK % (name, 28 * math.sin(ph), 45 * max(0, math.cos(ph)), 45 * max(0, -math.cos(ph))))
+        s.luau("workspace.ITT_Rig.%s.HumanoidRootPart.CFrame = CFrame.new(%.3f, %.3f, %.3f) "
+               "* CFrame.Angles(0, math.rad(%d), 0) return \"ok\""
+               % (name, x, floor_y(x, z) + 3, z, 180 if v > 0 else 0))
+
 def setup(s):
     """Dung nhan vat va anh sang tren dia diem co san."""
     print(s.luau(BUILD)[0]["text"])
     s.luau(PLACE_SETUP)
     print(s.luau(SETUP)[0]["text"])
+    s.luau(WALKERS)
 
 def apply(s, f):
     s.luau(APPLY_MODE % ("night" if f["light"] == "night" else "day"))
@@ -101,6 +133,7 @@ def apply(s, f):
     s.luau(SCENE % (f["light"], *f["hero"]["at"], *f["hero"]["head"], f["hero"]["y"],
                     *f["friend"]["at"], *f["friend"]["head"], f["friend"]["y"]))
     s.luau(PROPS % (f["props"], f["age"]))
+    walkers(s, f)
 
 def is_black(path):
     import re

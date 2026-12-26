@@ -193,8 +193,10 @@ def frame(t):
         d = dist * (1 - 0.08 * u)  # day may vao nhe
         cam = [[x - d * math.sin(a), y + height, z - d * math.cos(a)], [x, y + look, z]]
     else:
+        if shot.get("glide"):  # troi deu, khong dung giua hai cau
+            u = min(max((t - shot["t"]) / max(end - shot["t"], 1e-6), 0.0), 1.0)
         cam = [mix(shot["cam"][0], shot["to"][0], u), mix(shot["cam"][1], shot["to"][1], u)]
-    return {"shot": n, "props": shot.get("props", ""), "age": t - shot["t"], "light": light, "cam": cam,
+    return {"shot": n, "t": t, "walkers": shot.get("walkers", False), "props": shot.get("props", ""), "age": t - shot["t"], "light": light, "cam": cam,
             **{w: {"at": place_[w], "y": floor_y(*place_[w][:2]), "walk": walk.get(w), **moving(body(w, t), step.get(w))} for w in ACTORS}}
 
 if __name__ == "__main__":

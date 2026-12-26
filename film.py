@@ -25,6 +25,8 @@ seconds = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entrie
     "format=duration", "-of", "csv=p=0", str(project.voice)]).decode().strip())
 out = project.frames
 RESUME = "resume" in sys.argv
+LIMIT = next((float(a[4:]) for a in sys.argv if a.startswith("den=")), None)
+seconds = min(seconds, LIMIT or seconds)
 if not RESUME:
     shutil.rmtree(out, ignore_errors=True)
 out.mkdir(exist_ok=True)
@@ -58,6 +60,13 @@ try:
     state(s, 0)
 finally:
     s.close()
+if LIMIT:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", str(out / "f%04d.jpg"),
+        "-i", str(project.voice), "-vf", "crop=trunc(ih*9/16):ih,scale=1080:1920:flags=lanczos",
+        "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "thu.mp4"], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "thu.mp4",
+        "-vf", "fps=1,scale=270:480,tile=6x4", "-frames:v", "1", "thu.jpg"], check=True)
+    raise SystemExit("XONG: thu.mp4 va thu.jpg")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", str(out / "f%04d.jpg"),
     "-vf", "crop=trunc(ih*9/16):ih,scale=1080:1920:flags=lanczos",
     "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(project.clip)], check=True)
