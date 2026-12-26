@@ -8,23 +8,28 @@ ROOT_PATH = 'workspace.ITT_Models["Small Town Street - Free Set"]["Small Town St
 # (ten, pos, look, mode)
 # mode: "day" | "dusk" | "night"
 SHOTS = [
-    ("01_rong_ngay",         [434, 18,  54],  [502, 14,  -5],  "day"),
-    ("02_doc_via_he",        [478, 5.6, -3],  [510, 6.5,  25], "day"),
-    ("03_tiem_banh_sach",    [464, 9,   12],  [492, 12, -14],  "day"),
-    ("04_ghe_dai_hoang_hon", [474, 5.8, 17],  [498, 7.2,  -2], "dusk"),
-    ("05_dem_doc_pho",       [474, 5.6,  0],  [509, 7.5,  23], "night"),
-    ("06_dem_toan_canh",     [434, 19,  54],  [502, 13,  -5],  "night"),
+    ("01_rong_ngay",         [466, 13,  -38], [502, 13,   8],  "day"),
+    ("02_doc_via_he",        [487.5, 5.6, -34], [494, 6.5, 10], "day"),
+    ("03_tiem_banh_sach",    [466, 9,   -15], [496, 11, -15],  "day"),
+    ("04_ghe_dai_hoang_hon", [468, 5.8,  -5], [495, 7.5, -5],  "dusk"),
+    ("05_dem_doc_pho",       [486.5, 5.6, -34], [494, 7.0, 12], "night"),
+    ("06_dem_toan_canh",     [466, 14,  -38], [502, 13,   8],  "night"),
 ]
 
 SETUP = """
 local L = game:GetService("Lighting")
+local bp = workspace:FindFirstChild("Baseplate")
 local backup = {
     ClockTime = L.ClockTime,
     Brightness = L.Brightness,
     ExposureCompensation = L.ExposureCompensation,
     OutdoorAmbient = {L.OutdoorAmbient.R, L.OutdoorAmbient.G, L.OutdoorAmbient.B},
     Ambient = {L.Ambient.R, L.Ambient.G, L.Ambient.B},
+    BaseplateTransparency = bp and bp.Transparency or nil,
 }
+if bp then
+    bp.Transparency = 1
+end
 local function effect(name)
     local e = L:FindFirstChild(name) or Instance.new("ColorCorrectionEffect")
     e.Name = name
@@ -127,6 +132,10 @@ L.Brightness = %.6f
 L.ExposureCompensation = %.6f
 L.OutdoorAmbient = Color3.new(%.6f, %.6f, %.6f)
 L.Ambient = Color3.new(%.6f, %.6f, %.6f)
+local bp = workspace:FindFirstChild("Baseplate")
+if bp and %s ~= nil then
+    bp.Transparency = %s
+end
 for _, name in ipairs({"ITT_LocDay", "ITT_LocDusk", "ITT_LocNight", "ITT_LocAir"}) do
     local e = L:FindFirstChild(name)
     if e then e:Destroy() end
@@ -173,8 +182,9 @@ def main():
     finally:
         if backup:
             oa, am = backup["OutdoorAmbient"], backup["Ambient"]
+            bp_tr = "nil" if backup["BaseplateTransparency"] is None else ("%.6f" % backup["BaseplateTransparency"])
             s.luau(RESTORE % (backup["ClockTime"], backup["Brightness"], backup["ExposureCompensation"],
-                              oa[0], oa[1], oa[2], am[0], am[1], am[2]))
+                              oa[0], oa[1], oa[2], am[0], am[1], am[2], bp_tr, bp_tr))
         s.close()
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-framerate", "1", "-i", str(out / "l%02d.jpg"),
