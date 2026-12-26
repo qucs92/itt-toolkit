@@ -1,0 +1,1533 @@
+{
+  "home": {
+    "hero": [
+      9,
+      10,
+      0
+    ],
+    "friend": [
+      4.2,
+      17.5,
+      -90
+    ],
+    "double": [
+      200,
+      200,
+      0
+    ]
+  },
+  "shots": [
+    {
+      "at": "Ở thị trấn này, đèn",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "face",
+      "who": "hero"
+    },
+    {
+      "at": "Tôi kéo vali bước vào",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "side",
+      "who": "hero"
+    },
+    {
+      "at": "Hàng xóm áo vàng đứng",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "low",
+      "who": "friend"
+    },
+    {
+      "at": "Anh ta chỉ vào cột",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        7,
+        12,
+        0
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "high",
+      "who": "friend"
+    },
+    {
+      "at": "Tôi nhún vai cười nhẹ,",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        7,
+        12,
+        0
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "face",
+      "who": "hero"
+    },
+    {
+      "at": "Anh thì thầm rằng ai",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "side",
+      "who": "friend"
+    },
+    {
+      "at": "Anh ta còn dặn đừng",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "low",
+      "who": "friend"
+    },
+    {
+      "at": "Tôi bước vào nhà, đứng",
+      "light": "day",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "window": true,
+      "cam": [
+        [
+          0.5,
+          5.2,
+          13
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ],
+      "to": [
+        [
+          0.8499999999999996,
+          5.1,
+          13.2
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ]
+    },
+    {
+      "at": "Một chiếc móc khóa rơi",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "face",
+      "who": "hero"
+    },
+    {
+      "at": "Hàng xóm áo vàng lại",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "side",
+      "who": "friend"
+    },
+    {
+      "at": "Đêm xuống, ánh đèn phố",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "angle": "low",
+      "who": "hero"
+    },
+    {
+      "at": "Tôi đứng cạnh cửa sổ,",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "window": true,
+      "cam": [
+        [
+          0.5,
+          5.2,
+          13
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ],
+      "to": [
+        [
+          0.8499999999999996,
+          5.1,
+          13.2
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ]
+    },
+    {
+      "at": "Bóng người áo đỏ khẽ",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "face",
+      "who": "double"
+    },
+    {
+      "at": "Tôi lùi lại sau rèm,",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "window": true,
+      "cam": [
+        [
+          2.5,
+          5.2,
+          13
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ],
+      "to": [
+        [
+          2.71,
+          5.1,
+          13.2
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ]
+    },
+    {
+      "at": "Anh áo vàng xuất hiện",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "low",
+      "who": "friend"
+    },
+    {
+      "at": "Anh thì thầm dặn tuyệt",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "high",
+      "who": "friend"
+    },
+    {
+      "at": "Tôi tự tay gạt công",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "window": true,
+      "cam": [
+        [
+          1.5,
+          5.2,
+          13
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ],
+      "to": [
+        [
+          1.7799999999999998,
+          5.1,
+          13.2
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ]
+    },
+    {
+      "at": "Đèn phố bật sáng lại",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "side",
+      "who": "double"
+    },
+    {
+      "at": "Tôi chạy ra hiên nhà,",
+      "light": "night",
+      "hero": [
+        4.8,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "low",
+      "who": "hero"
+    },
+    {
+      "at": "Anh áo vàng chỉ vào",
+      "light": "night",
+      "hero": [
+        4.8,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "high",
+      "who": "friend"
+    },
+    {
+      "at": "Tôi thấy buồn vì căn",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "window": true,
+      "cam": [
+        [
+          1.5,
+          5.2,
+          13
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ],
+      "to": [
+        [
+          1.7799999999999998,
+          5.1,
+          13.2
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ]
+    },
+    {
+      "at": "Tôi bước nhanh ra phố,",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "side",
+      "who": "hero"
+    },
+    {
+      "at": "Chiếc móc khóa ban trưa",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "low",
+      "who": "hero"
+    },
+    {
+      "at": "Tôi nhún vai tự trấn",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "high",
+      "who": "hero"
+    },
+    {
+      "at": "Tôi chợt nhớ lời dặn,",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "face",
+      "who": "hero"
+    },
+    {
+      "at": "Tôi cúi nhặt chiếc móc",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "side",
+      "who": "hero"
+    },
+    {
+      "at": "Một vệt xích mờ hiện",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "low",
+      "who": "hero"
+    },
+    {
+      "at": "Tôi lê bước tới trạm",
+      "light": "night",
+      "hero": [
+        13.5,
+        32,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "high",
+      "who": "hero"
+    },
+    {
+      "at": "Không có chuyến xe nào",
+      "light": "night",
+      "hero": [
+        13.5,
+        32,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "face",
+      "who": "hero"
+    },
+    {
+      "at": "Tôi ngồi suy nghĩ tại",
+      "light": "night",
+      "hero": [
+        13.5,
+        32,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "side",
+      "who": "hero"
+    },
+    {
+      "at": "Hàng xóm áo vàng bước",
+      "light": "night",
+      "hero": [
+        13.5,
+        32,
+        0
+      ],
+      "friend": [
+        12,
+        33,
+        0
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "low",
+      "who": "friend"
+    },
+    {
+      "at": "Anh chỉ ngược về phía",
+      "light": "night",
+      "hero": [
+        13.5,
+        32,
+        0
+      ],
+      "friend": [
+        12,
+        33,
+        0
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "high",
+      "who": "friend"
+    },
+    {
+      "at": "Tôi quay lại phố, thấy",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        12,
+        33,
+        0
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "face",
+      "who": "hero"
+    },
+    {
+      "at": "Bóng áo đỏ dưới đèn",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        12,
+        33,
+        0
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "side",
+      "who": "double"
+    },
+    {
+      "at": "Tôi vẫy tay đáp lại",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        12,
+        33,
+        0
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "low",
+      "who": "hero"
+    },
+    {
+      "at": "Lớp áo đỏ trên người",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        12,
+        33,
+        0
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "angle": "high",
+      "who": "hero"
+    },
+    {
+      "at": "Tôi nhìn qua cửa sổ",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        12,
+        33,
+        0
+      ],
+      "double": [
+        11,
+        16,
+        0
+      ],
+      "window": true,
+      "cam": [
+        [
+          1.5,
+          5.2,
+          13
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ],
+      "to": [
+        [
+          1.7799999999999998,
+          5.1,
+          13.2
+        ],
+        [
+          5.5,
+          3.8,
+          16
+        ]
+      ]
+    },
+    {
+      "at": "Bản thể áo đỏ mở",
+      "light": "night",
+      "hero": [
+        5.5,
+        16,
+        90
+      ],
+      "friend": [
+        12,
+        33,
+        0
+      ],
+      "double": [
+        6.5,
+        16,
+        90
+      ],
+      "window": true,
+      "cam": [
+        [
+          3.5,
+          5.2,
+          13
+        ],
+        [
+          6.5,
+          3.8,
+          16
+        ]
+      ],
+      "to": [
+        [
+          3.71,
+          5.1,
+          13.2
+        ],
+        [
+          6.5,
+          3.8,
+          16
+        ]
+      ]
+    },
+    {
+      "at": "Tôi bị giữ lại dưới",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        12,
+        33,
+        0
+      ],
+      "double": [
+        6.5,
+        16,
+        90
+      ],
+      "angle": "low",
+      "who": "hero"
+    },
+    {
+      "at": "Hàng xóm áo vàng ăn",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        6.5,
+        16,
+        90
+      ],
+      "angle": "high",
+      "who": "friend"
+    },
+    {
+      "at": "Anh ta tháo sợi xích",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        6.5,
+        16,
+        90
+      ],
+      "angle": "face",
+      "who": "friend"
+    },
+    {
+      "at": "Tôi đứng dưới đèn, nhìn",
+      "light": "night",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        6.5,
+        16,
+        90
+      ],
+      "angle": "side",
+      "who": "hero"
+    },
+    {
+      "at": "Một chiếc vali khác lăn",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        6.5,
+        16,
+        90
+      ],
+      "angle": "low",
+      "who": "hero"
+    },
+    {
+      "at": "Tôi vẫy tay chào người",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        6.5,
+        16,
+        90
+      ],
+      "angle": "high",
+      "who": "hero"
+    },
+    {
+      "at": "Hàng xóm áo vàng thì",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        6.5,
+        16,
+        90
+      ],
+      "angle": "face",
+      "who": "friend"
+    },
+    {
+      "at": "Đèn phố vẫn sáng rực,",
+      "light": "day",
+      "hero": [
+        9,
+        10,
+        0
+      ],
+      "friend": [
+        4.2,
+        17.5,
+        -90
+      ],
+      "double": [
+        6.5,
+        16,
+        90
+      ],
+      "angle": "side",
+      "who": "hero"
+    }
+  ],
+  "events": [
+    {
+      "at": "Ở thị trấn này, đèn",
+      "who": "hero",
+      "pose": "idle",
+      "face": "neutral"
+    },
+    {
+      "at": "Tôi kéo vali bước vào",
+      "who": "hero",
+      "pose": "idle",
+      "face": "happy"
+    },
+    {
+      "at": "Hàng xóm áo vàng đứng",
+      "who": "friend",
+      "pose": "wave",
+      "face": "happy"
+    },
+    {
+      "at": "Anh ta chỉ vào cột",
+      "who": "friend",
+      "pose": "point",
+      "face": "neutral"
+    },
+    {
+      "at": "Tôi nhún vai cười nhẹ,",
+      "who": "hero",
+      "pose": "shrug",
+      "face": "neutral"
+    },
+    {
+      "at": "Anh thì thầm rằng ai",
+      "who": "friend",
+      "pose": "whisper",
+      "face": "scared"
+    },
+    {
+      "at": "Anh ta còn dặn đừng",
+      "who": "friend",
+      "pose": "whisper",
+      "face": "scared"
+    },
+    {
+      "at": "Tôi bước vào nhà, đứng",
+      "who": "hero",
+      "pose": "idle",
+      "face": "neutral"
+    },
+    {
+      "at": "Một chiếc móc khóa rơi",
+      "who": "hero",
+      "pose": "point",
+      "face": "neutral"
+    },
+    {
+      "at": "Hàng xóm áo vàng lại",
+      "who": "friend",
+      "pose": "sad",
+      "face": "scared"
+    },
+    {
+      "at": "Đêm xuống, ánh đèn phố",
+      "who": "hero",
+      "pose": "idle",
+      "face": "creepy"
+    },
+    {
+      "at": "Tôi đứng cạnh cửa sổ,",
+      "who": "hero",
+      "pose": "startle",
+      "face": "scared"
+    },
+    {
+      "at": "Bóng người áo đỏ khẽ",
+      "who": "double",
+      "pose": "wave",
+      "face": "scared"
+    },
+    {
+      "at": "Tôi lùi lại sau rèm,",
+      "who": "hero",
+      "pose": "idle",
+      "face": "scared"
+    },
+    {
+      "at": "Anh áo vàng xuất hiện",
+      "who": "friend",
+      "pose": "point",
+      "face": "scared"
+    },
+    {
+      "at": "Anh thì thầm dặn tuyệt",
+      "who": "friend",
+      "pose": "whisper",
+      "face": "scared"
+    },
+    {
+      "at": "Tôi tự tay gạt công",
+      "who": "hero",
+      "pose": "point",
+      "face": "neutral"
+    },
+    {
+      "at": "Đèn phố bật sáng lại",
+      "who": "double",
+      "pose": "startle",
+      "face": "scared"
+    },
+    {
+      "at": "Tôi chạy ra hiên nhà,",
+      "who": "hero",
+      "pose": "idle",
+      "face": "scared"
+    },
+    {
+      "at": "Anh áo vàng chỉ vào",
+      "who": "friend",
+      "pose": "point",
+      "face": "sad"
+    },
+    {
+      "at": "Tôi thấy buồn vì căn",
+      "who": "hero",
+      "pose": "sad",
+      "face": "sad"
+    },
+    {
+      "at": "Tôi bước nhanh ra phố,",
+      "who": "hero",
+      "pose": "idle",
+      "face": "scared"
+    },
+    {
+      "at": "Chiếc móc khóa ban trưa",
+      "who": "hero",
+      "pose": "point",
+      "face": "neutral"
+    },
+    {
+      "at": "Tôi nhún vai tự trấn",
+      "who": "hero",
+      "pose": "shrug",
+      "face": "happy"
+    },
+    {
+      "at": "Tôi chợt nhớ lời dặn,",
+      "who": "hero",
+      "pose": "think",
+      "face": "scared"
+    },
+    {
+      "at": "Tôi cúi nhặt chiếc móc",
+      "who": "hero",
+      "pose": "pickup",
+      "face": "neutral"
+    },
+    {
+      "at": "Một vệt xích mờ hiện",
+      "who": "hero",
+      "pose": "startle",
+      "face": "scared"
+    },
+    {
+      "at": "Tôi lê bước tới trạm",
+      "who": "hero",
+      "pose": "idle",
+      "face": "sad"
+    },
+    {
+      "at": "Không có chuyến xe nào",
+      "who": "hero",
+      "pose": "idle",
+      "face": "sad"
+    },
+    {
+      "at": "Tôi ngồi suy nghĩ tại",
+      "who": "hero",
+      "pose": "think",
+      "face": "scared"
+    },
+    {
+      "at": "Hàng xóm áo vàng bước",
+      "who": "friend",
+      "pose": "sad",
+      "face": "sad"
+    },
+    {
+      "at": "Anh chỉ ngược về phía",
+      "who": "friend",
+      "pose": "point",
+      "face": "sad"
+    },
+    {
+      "at": "Tôi quay lại phố, thấy",
+      "who": "hero",
+      "pose": "idle",
+      "face": "scared"
+    },
+    {
+      "at": "Bóng áo đỏ dưới đèn",
+      "who": "double",
+      "pose": "wave",
+      "face": "creepy"
+    },
+    {
+      "at": "Tôi vẫy tay đáp lại",
+      "who": "hero",
+      "pose": "wave",
+      "face": "scared"
+    },
+    {
+      "at": "Lớp áo đỏ trên người",
+      "who": "hero",
+      "pose": "startle",
+      "face": "scared"
+    },
+    {
+      "at": "Tôi nhìn qua cửa sổ",
+      "who": "hero",
+      "pose": "point",
+      "face": "scared"
+    },
+    {
+      "at": "Bản thể áo đỏ mở",
+      "who": "double",
+      "pose": "idle",
+      "face": "neutral"
+    },
+    {
+      "at": "Tôi bị giữ lại dưới",
+      "who": "hero",
+      "pose": "idle",
+      "face": "sad"
+    },
+    {
+      "at": "Hàng xóm áo vàng ăn",
+      "who": "friend",
+      "pose": "cheer",
+      "face": "creepy"
+    },
+    {
+      "at": "Anh ta tháo sợi xích",
+      "who": "friend",
+      "pose": "point",
+      "face": "happy"
+    },
+    {
+      "at": "Tôi đứng dưới đèn, nhìn",
+      "who": "hero",
+      "pose": "sad",
+      "face": "sad"
+    },
+    {
+      "at": "Một chiếc vali khác lăn",
+      "who": "hero",
+      "pose": "idle",
+      "face": "sad"
+    },
+    {
+      "at": "Tôi vẫy tay chào người",
+      "who": "hero",
+      "pose": "wave",
+      "face": "creepy"
+    },
+    {
+      "at": "Hàng xóm áo vàng thì",
+      "who": "friend",
+      "pose": "whisper",
+      "face": "creepy"
+    },
+    {
+      "at": "Đèn phố vẫn sáng rực,",
+      "who": "hero",
+      "pose": "idle",
+      "face": "sad"
+    }
+  ],
+  "moves": [
+    {
+      "at": "Tôi kéo vali bước vào",
+      "who": "hero",
+      "dur": 1.2,
+      "from": [
+        9,
+        12.4,
+        0
+      ],
+      "to": [
+        9,
+        10,
+        0
+      ]
+    },
+    {
+      "at": "Tôi lùi lại sau rèm,",
+      "who": "hero",
+      "dur": 1.2,
+      "from": [
+        5.5,
+        18.4,
+        90
+      ],
+      "to": [
+        5.5,
+        16,
+        90
+      ]
+    },
+    {
+      "at": "Tôi chạy ra hiên nhà,",
+      "who": "hero",
+      "dur": 1.2,
+      "from": [
+        4.8,
+        18.4,
+        90
+      ],
+      "to": [
+        4.8,
+        16,
+        90
+      ]
+    },
+    {
+      "at": "Tôi bước nhanh ra phố,",
+      "who": "hero",
+      "dur": 1.2,
+      "from": [
+        9,
+        12.4,
+        0
+      ],
+      "to": [
+        9,
+        10,
+        0
+      ]
+    },
+    {
+      "at": "Tôi lê bước tới trạm",
+      "who": "hero",
+      "dur": 1.2,
+      "from": [
+        13.5,
+        34.4,
+        0
+      ],
+      "to": [
+        13.5,
+        32,
+        0
+      ]
+    },
+    {
+      "at": "Bản thể áo đỏ mở",
+      "who": "double",
+      "dur": 1.2,
+      "from": [
+        6.5,
+        18.4,
+        90
+      ],
+      "to": [
+        6.5,
+        16,
+        90
+      ]
+    },
+    {
+      "at": "Một chiếc vali khác lăn",
+      "who": "hero",
+      "dur": 1.2,
+      "from": [
+        9,
+        12.4,
+        0
+      ],
+      "to": [
+        9,
+        10,
+        0
+      ]
+    }
+  ]
+}
