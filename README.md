@@ -31,3 +31,18 @@ Nếu không có lệnh `py`, dùng `.\.venv-sub\Scripts\python.exe` thay cho `p
 ```
 
 Khi chưa có `words.json` cạnh tệp kịch bản, timeline ước tính 4 từ/giây. Dùng `--words` để chỉ định mốc thật. Tọa độ nằm trong `locations.py`; hiên, cửa sổ và trạm xe còn tạm. Khi cần chọn kịch bản cho các lệnh render, đặt `ITT_STORY`, `ITT_SCRIPT` và `ITT_WORDS` trong môi trường PowerShell.
+
+## Bộ giọng Đèn phố
+
+Thêm `--preset denpho` cho từng lệnh. Mặc định vẫn dùng bộ cũ.
+
+```powershell
+.\.venv-sub\Scripts\python.exe words.py --preset denpho
+.\.venv-sub\Scripts\python.exe timeline.py --preset denpho
+.\.venv-sub\Scripts\python.exe shot.py --preset denpho
+.\.venv-sub\Scripts\python.exe film.py --preset denpho
+.\.venv-sub\Scripts\python.exe subtitles.py --preset denpho
+.\.venv-sub\Scripts\python.exe qc.py --preset denpho
+```
+
+Bộ này dùng `audio/voice_denpho_final.wav` và xuất `audio/words_denpho.json`, `clip_denpho.mp4`, `final_denpho.mp4`. Hai lệnh `shot.py` và `film.py` điều khiển Studio.

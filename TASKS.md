@@ -10,3 +10,5 @@
 | T6 | Tiếng động, nhạc có quyền dùng | Chưa giao | Không | Sau T2 |
 | T7 | Kiểm tra chất lượng tự động | Codex | Không | Xong |
 | T8 | Video hoàn chỉnh 2-3 phút | Cả nhóm | Có | Cuối |
+| T9 | Dựng cảnh Đèn phố | Codex | Không | Xong |
+| T10 | Chạy bộ giọng Đèn phố, sửa khung cửa và về idle | Codex | Không | Xong |
