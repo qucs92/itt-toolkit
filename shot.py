@@ -35,6 +35,7 @@ end
 local lamp = workspace.ITT_Set.Lamp
 lamp.Position = workspace.ITT_Rig.Friend.Head.Position + Vector3.new(2, 1.5, -4)
 lamp.PointLight.Enabled = night
+lamp.PointLight.Color = Color3.fromRGB(215, 222, 255)
 return "ok"
 """
 
@@ -54,6 +55,21 @@ end
 return "ok"
 """
 
+# Chinh them sau APPLY_MODE: dem bot vang, xanh hon
+NIGHT_TUNE = """
+local L = game:GetService("Lighting")
+L.OutdoorAmbient = Color3.fromRGB(55, 72, 125)
+L.Ambient = Color3.fromRGB(40, 52, 95)
+L.ITT_LocNight.TintColor = Color3.fromRGB(180, 195, 240)
+for _, d in ipairs(workspace.ITT_Models:GetDescendants()) do
+    if d.Name == "ITT_WarmLight" and d:IsA("PointLight") then
+        d.Brightness = d.Brightness * 0.4
+        d.Color = Color3.fromRGB(255, 205, 140)
+    end
+end
+return "ok"
+"""
+
 def setup(s):
     """Dung nhan vat va anh sang tren dia diem co san."""
     print(s.luau(BUILD)[0]["text"])
@@ -62,6 +78,8 @@ def setup(s):
 
 def apply(s, f):
     s.luau(APPLY_MODE % ("night" if f["light"] == "night" else "day"))
+    if f["light"] == "night":
+        s.luau(NIGHT_TUNE)
     for key, name in (("hero", "Hero"), ("friend", "Friend")):
         c = f[key]
         s.luau(POSE % (name, c["lean"], c["drop"], c["thigh"], c["knee"], *c["head"][:2],

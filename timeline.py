@@ -30,8 +30,8 @@ if __name__ == "__main__":
     if args.words is not None:
         WORDS_PATH = args.words
 EASE = 0.5  # giay de chuyen dang
-ANGLES = {"face": (5.0, 0, 4.8, 4.1), "side": (5.5, 35, 5.0, 4.0),
-          "low": (5.6, 15, 2.4, 4.1), "high": (5.4, 15, 7.4, 3.8)}
+ANGLES = {"face": (6.5, 0, 4.8, 3.9), "side": (6.8, 35, 5.0, 3.8),
+          "low": (6.8, 15, 2.4, 3.9), "high": (6.6, 15, 7.4, 3.6)}
 
 def read(name):
     return (HERE / name).read_text(encoding="utf-8-sig")
@@ -132,7 +132,7 @@ def vector(key):
     elif key == "explain":
         right, left, rest, head = (30, 18, 70, -20), POSES["idle"][2], (0, 0, 0, 0), (0, 0)
     elif key == "whisper":
-        right, left, rest, head = POSES["idle"][1], POSES["idle"][2], (-28, 0, 0, 0), (0, 0)
+        right, left, rest, head = POSES["idle"][1], POSES["idle"][2], (-12, 0, 0, 0), (0, 0)
     else:
         _, right, left, *rest, head = POSES[key]
     return [*right, *left, *rest, *head, 0]

@@ -42,8 +42,18 @@ WINDOW_CAMS = (
     ([441, 6.6, 8.6], [455, 5.0, 4]),
     ([439, 6.4, 2.4], [455, 5.2, 5.5]),
 )
-FACE_CAM = ([448.9, 6.4, 6.6], [446, 5.8, 5])  # tu cua so quay lai mat hero
+FACE_CAM = ([448.9, 6.2, 8.4], [446, 5.0, 5])  # tu cua so quay lai mat hero
 FACE_ROWS = ("17", "21")
+# Câu có bóng áo đỏ: đứng ở cửa sổ, sau lưng hero, hoặc trước mặt hero. Câu khác thì ẩn.
+DOUBLE_WINDOW = ("12", "13", "37", "38")
+DOUBLE_BEHIND = ("18", "36")
+DOUBLE_FRONT = ("33", "34", "35")
+FRONT_POS = [474, 3, 180]
+CUSTOM_CAMS = {
+    "26": ([480.5, 4.4, 6.5], [474, 2.8, 9.3]),  # cúi nhặt, quay ngang
+    "33": ([476.8, 6.2, 15], [473.6, 4.0, 4]),   # qua vai hero nhìn bóng
+    "35": ([476.8, 6.2, 15], [473.6, 4.0, 4]),
+}
 
 
 def rows(path):
@@ -67,33 +77,40 @@ def build(path):
         anchor = " ".join(sentence.split()[:5])
         indoors = location == "trong nhà có cửa sổ"
         target = list(LOCATIONS[location][actor])
-        # Câu 12, 13, 37, 38: bóng áo đỏ đứng ngoài cửa sổ.
-        if number in ("12", "13", "37", "38"):
+        if number in DOUBLE_WINDOW:
             positions["double"] = list(LOCATIONS["trong nhà có cửa sổ"]["double"])
-            if actor == "double":
-                target = list(positions["double"])
+        elif number in DOUBLE_BEHIND:
+            positions["double"] = list(LOCATIONS["phố"]["double"])
+        elif number in DOUBLE_FRONT:
+            positions["double"] = list(FRONT_POS)
+        else:
+            positions["double"] = hidden
+        if actor == "double":
+            target = list(positions["double"])
         start = None
         if action == "đi":
             x, z, yaw = target
             a = math.radians(yaw)
-            start = [round(x + 2 * math.sin(a), 2), round(z + 2 * math.cos(a), 2), yaw]
+            step = 1.2 if location == "hiên nhà" else 2  # hiên hẹp, không lùi vào tường
+            start = [round(x + step * math.sin(a), 2), round(z + step * math.cos(a), 2), yaw]
             if location == "trạm xe buýt":  # đi dọc vỉa hè, tránh ghế
                 start = [x, z - 2.4, -180]
             if number == "38":  # đi về phía cửa sổ
                 start, target = list(target), [x - 6, z, yaw]
         positions[actor] = target
-        if number == "39":  # bóng đã vào nhà
-            positions["double"] = hidden
         shot = {"at": anchor, "light": {"ngày": "day", "đêm": "night"}[time],
                 **{who: list(pos) for who, pos in positions.items()}}
         if indoors:
             pos, look = FACE_CAM if number in FACE_ROWS else WINDOW_CAMS[index % 4]
             shot.update(cam=[pos, look],
                         to=[[p + (q - p) * 0.06 for p, q in zip(pos, look)], look])
+        elif number in CUSTOM_CAMS:
+            pos, look = CUSTOM_CAMS[number]
+            shot.update(cam=[pos, look], to=[pos, look])
         else:
             shot.update(angle=ANGLES[index % len(ANGLES)], who=actor)
         shots.append(shot)
-        event = {"at": anchor, "who": actor, "pose": ACTION[action], "face": FACE[emotion]}
+        event = {"at": anchor, "who": actor, "pose": ACTION[action], "face": "creepy" if actor == "double" else FACE[emotion]}
         if action != "đứng":
             event["hold"] = 1.5
         events.append(event)

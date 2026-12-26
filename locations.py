@@ -3,8 +3,8 @@
 yaw 0 nhìn về -Z, -90 nhìn +X, 90 nhìn -X.
 """
 LOCATIONS = {
-    "phố": {"hero": [474, 10, 0], "friend": [471, 12, 0], "double": [478, 16, 0]},
-    "hiên nhà": {"hero": [451, -11, -90], "friend": [454, -8, 90], "double": [454, -14, -90]},
+    "phố": {"hero": [474, 10, 0], "friend": [469, 12, 0], "double": [478, 16, 0]},
+    "hiên nhà": {"hero": [449.8, -11, -90], "friend": [455.2, -8, 90], "double": [454, -14, -90]},
     # double đứng ngoài đường, nhìn vào cửa sổ
     "trong nhà có cửa sổ": {"hero": [446, 5, -90], "friend": [446, 8, -90], "double": [470, 5, 90]},
     "trạm xe buýt": {"hero": [460, 25, -90], "friend": [460, 29, -90], "double": [472, 27, 90]},
