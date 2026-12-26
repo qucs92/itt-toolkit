@@ -2,6 +2,7 @@
 import difflib, json, math, os, re, unicodedata
 from pathlib import Path
 from rig import POSES
+from locations import floor_y
 from project import current, select_cli
 
 HERE = Path(__file__).resolve().parent
@@ -186,13 +187,15 @@ def frame(t):
     if "angle" in shot:
         dist, off, height, look = ANGLES[shot["angle"]]
         x, z, yaw = place_[shot["who"]]
+        yaw = shot.get(shot["who"], story["home"][shot["who"]])[2]  # nguoi quay nguoi, may khong xoay theo
+        y = floor_y(x, z)
         a = math.radians(yaw + off)
         d = dist * (1 - 0.08 * u)  # day may vao nhe
-        cam = [[x - d * math.sin(a), height, z - d * math.cos(a)], [x, look, z]]
+        cam = [[x - d * math.sin(a), y + height, z - d * math.cos(a)], [x, y + look, z]]
     else:
         cam = [mix(shot["cam"][0], shot["to"][0], u), mix(shot["cam"][1], shot["to"][1], u)]
-    return {"shot": n, "light": light, "window": shot.get("window", False), "cam": cam,
-            **{w: {"at": place_[w], "walk": walk.get(w), **moving(body(w, t), step.get(w))} for w in ACTORS}}
+    return {"shot": n, "light": light, "cam": cam,
+            **{w: {"at": place_[w], "y": floor_y(*place_[w][:2]), "walk": walk.get(w), **moving(body(w, t), step.get(w))} for w in ACTORS}}
 
 if __name__ == "__main__":
     print("Khop %d/%d tu, dai %.2f s%s" % (MATCHED, len(script), END, " (uoc tinh 4 tu/s)" if estimated else ""))

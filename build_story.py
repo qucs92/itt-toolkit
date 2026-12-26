@@ -35,6 +35,15 @@ hero hero hero hero hero hero hero hero hero hero
 friend friend hero double hero hero hero double hero friend
 friend hero hero hero friend hero""".split()
 ANGLES = ("face", "side", "low", "high")
+# May trong phong: (vi tri, diem nhin). Nhin qua vai ra cua so that.
+WINDOW_CAMS = (
+    ([441, 6.4, 8.2], [455, 5.2, 4]),
+    ([440, 6.2, 1.8], [455, 5.2, 6]),
+    ([441, 6.6, 8.6], [455, 5.0, 4]),
+    ([439, 6.4, 2.4], [455, 5.2, 5.5]),
+)
+FACE_CAM = ([448.9, 6.4, 6.6], [446, 5.8, 5])  # tu cua so quay lai mat hero
+FACE_ROWS = ("17", "21")
 
 
 def rows(path):
@@ -56,19 +65,31 @@ def build(path):
     for index, (number, sentence, location, action, emotion, time) in enumerate(table):
         actor = CAST[index]
         anchor = " ".join(sentence.split()[:5])
+        indoors = location == "trong nhà có cửa sổ"
         target = list(LOCATIONS[location][actor])
+        # Câu 12, 13, 37, 38: bóng áo đỏ đứng ngoài cửa sổ.
+        if number in ("12", "13", "37", "38"):
+            positions["double"] = list(LOCATIONS["trong nhà có cửa sổ"]["double"])
+            if actor == "double":
+                target = list(positions["double"])
+        start = None
+        if action == "đi":
+            x, z, yaw = target
+            a = math.radians(yaw)
+            start = [round(x + 2 * math.sin(a), 2), round(z + 2 * math.cos(a), 2), yaw]
+            if location == "trạm xe buýt":  # đi dọc vỉa hè, tránh ghế
+                start = [x, z - 2.4, -180]
+            if number == "38":  # đi về phía cửa sổ
+                start, target = list(target), [x - 6, z, yaw]
         positions[actor] = target
-        # Bóng áo đỏ xuất hiện ngoài phố khi Hero nhìn qua cửa sổ ở câu 12.
-        if number == "12":
-            positions["double"] = list(LOCATIONS["phố"]["double"])
+        if number == "39":  # bóng đã vào nhà
+            positions["double"] = hidden
         shot = {"at": anchor, "light": {"ngày": "day", "đêm": "night"}[time],
                 **{who: list(pos) for who, pos in positions.items()}}
-        if location == "trong nhà có cửa sổ":
-            x, z, _ = target
-            dx = (-4, -3, 3, -5)[index % 4]
-            cam = [[x + dx, 5.2, z - 3], [x, 3.8, z]]
-            shot.update(window=True, cam=cam,
-                        to=[[x + dx * 0.93, 5.1, z - 2.8], [x, 3.8, z]])
+        if indoors:
+            pos, look = FACE_CAM if number in FACE_ROWS else WINDOW_CAMS[index % 4]
+            shot.update(cam=[pos, look],
+                        to=[[p + (q - p) * 0.06 for p, q in zip(pos, look)], look])
         else:
             shot.update(angle=ANGLES[index % len(ANGLES)], who=actor)
         shots.append(shot)
@@ -76,9 +97,9 @@ def build(path):
         if action != "đứng":
             event["hold"] = 1.5
         events.append(event)
-        if action == "đi":
-            start = [target[0], target[1] + 2.4, target[2]]
-            moves.append({"at": anchor, "who": actor, "dur": 1.2, "from": start, "to": target})
+        if start:
+            dur = 1.8 if number == "38" else 1.2
+            moves.append({"at": anchor, "who": actor, "dur": dur, "from": start, "to": target})
     return {"home": home, "shots": shots, "events": events, "moves": moves}
 
 

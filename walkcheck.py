@@ -2,21 +2,16 @@
 import shutil, subprocess, time
 from pathlib import Path
 from studio import Studio
-from rig import BUILD
-from town import TOWN
 from timeline import SHOTS, MOVES, frame
-from shot import SETUP, apply
+from shot import setup, apply
 
 out = Path("preview") / "walk"
 shutil.rmtree(out, ignore_errors=True)
 out.mkdir(parents=True)
-win = next(x for x in SHOTS if x.get("window"))["cam"]
 times = [m["t"] + m["dur"] * (i + 0.5) / 8 for m in MOVES for i in range(8)]
 s = Studio()
 try:
-    s.luau(BUILD)
-    s.luau(TOWN)
-    s.luau(SETUP % tuple(",".join(map(str, p)) for p in win))
+    setup(s)
     apply(s, frame(times[0]))
     s.capture(*frame(times[0])["cam"], str(out / "warm.jpg"))
     time.sleep(3)

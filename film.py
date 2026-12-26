@@ -4,10 +4,8 @@ from pathlib import Path
 from project import select_cli
 project = select_cli()
 from studio import Studio
-from rig import BUILD
-from town import TOWN
 from timeline import SHOTS, frame
-from shot import SETUP, apply, is_black
+from shot import setup, apply, is_black
 
 FPS = 30
 
@@ -30,17 +28,14 @@ RESUME = "resume" in sys.argv
 if not RESUME:
     shutil.rmtree(out, ignore_errors=True)
 out.mkdir(exist_ok=True)
-win = next(x for x in SHOTS if x.get("window"))["cam"]
 s = Studio()
 try:
-    s.luau(BUILD)
-    s.luau(TOWN)
-    s.luau(SETUP % tuple(",".join(map(str, p)) for p in win))
+    setup(s)
     state(s, 0)
     for mood in ("happy", "neutral", "scared", "sad", "angry", "creepy"):
         s.luau('for _, m in ipairs(workspace.ITT_Rig:GetChildren()) do '
                'm.Head.Face.Texture = m.Head:GetAttribute("%s") end return "ok"' % mood)
-        s.capture([10, 4.8, -5], [10, 4.5, 0], str(project.warm))
+        s.capture(*frame(0)["cam"], str(project.warm))
         time.sleep(1.5)
     total, begin = math.ceil(FPS * seconds), time.time()
     for i in range(total):
