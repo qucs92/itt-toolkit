@@ -1,9 +1,29 @@
 # timeline.py: story.json + giong doc -> frame(t). Khong goi Studio.
-import difflib, json, math, re, unicodedata
+import difflib, json, math, os, re, unicodedata
 from pathlib import Path
 from rig import POSES
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent
+STORY_PATH = Path(os.environ.get("ITT_STORY", HERE / "story.json"))
+SCRIPT_PATH = Path(os.environ.get("ITT_SCRIPT", HERE / "script.txt"))
+DEFAULT_WORDS = HERE / "audio/words.json"
+WORDS_PATH = Path(os.environ.get("ITT_WORDS", SCRIPT_PATH.with_name("words.json")
+                                if "ITT_SCRIPT" in os.environ else DEFAULT_WORDS))
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--story", type=Path, default=STORY_PATH)
+    parser.add_argument("--script", type=Path)
+    parser.add_argument("--words", type=Path)
+    args = parser.parse_args()
+    STORY_PATH = args.story
+    if args.script is not None:
+        SCRIPT_PATH = args.script
+        if "ITT_WORDS" not in os.environ:
+            WORDS_PATH = (DEFAULT_WORDS if SCRIPT_PATH.resolve() == (HERE / "script.txt").resolve()
+                          else SCRIPT_PATH.with_name("words.json"))
+    if args.words is not None:
+        WORDS_PATH = args.words
 EASE = 0.5  # giay de chuyen dang
 ANGLES = {"face": (5.0, 0, 4.8, 4.1), "side": (5.5, 35, 5.0, 4.0),
           "low": (5.6, 15, 2.4, 4.1), "high": (5.4, 15, 7.4, 3.8)}
@@ -14,9 +34,15 @@ def read(name):
 def norm(w):
     return re.sub(r"[^\w]", "", unicodedata.normalize("NFC", w).lower())
 
-script = [norm(w) for w in read("script.txt").split()]
-heard = json.loads(read("audio/words.json"))
-story = json.loads(read("story.json"))
+script = [norm(w) for w in SCRIPT_PATH.read_text(encoding="utf-8-sig").split()]
+estimated = not WORDS_PATH.is_file()
+heard = ([{"word": w, "start": i / 4, "end": (i + 1) / 4}
+          for i, w in enumerate(SCRIPT_PATH.read_text(encoding="utf-8-sig").split())]
+         if estimated else json.loads(WORDS_PATH.read_text(encoding="utf-8-sig")))
+story = json.loads(STORY_PATH.read_text(encoding="utf-8-sig"))
+if not script or not heard:
+    raise SystemExit("DUNG: script hoac words rong")
+ACTORS = tuple(w for w in ("hero", "friend", "double") if w in story["home"])
 
 # moc thoi gian cho tung tu trong script
 known = {}
@@ -129,7 +155,7 @@ def frame(t):
     end = SHOTS[n + 1]["t"] if n + 1 < len(SHOTS) else END
     u = smooth((t - shot["t"]) / max(end - shot["t"], 1e-6))
     light = [s["light"] for s in SHOTS[:n + 1] if "light" in s][-1]
-    place_ = {w: shot.get(w, story["home"][w]) for w in ("hero", "friend")}
+    place_ = {w: shot.get(w, story["home"][w]) for w in ACTORS}
     if "friend_to" in shot:
         place_["friend"] = mix(place_["friend"], shot["friend_to"], u)
     walk, step = {}, {}
@@ -153,10 +179,10 @@ def frame(t):
     else:
         cam = [mix(shot["cam"][0], shot["to"][0], u), mix(shot["cam"][1], shot["to"][1], u)]
     return {"shot": n, "light": light, "window": shot.get("window", False), "cam": cam,
-            **{w: {"at": place_[w], "walk": walk.get(w), **moving(body(w, t), step.get(w))} for w in ("hero", "friend")}}
+            **{w: {"at": place_[w], "walk": walk.get(w), **moving(body(w, t), step.get(w))} for w in ACTORS}}
 
 if __name__ == "__main__":
-    print("Khop %d/%d tu, dai %.2f s" % (MATCHED, len(script), END))
+    print("Khop %d/%d tu, dai %.2f s%s" % (MATCHED, len(script), END, " (uoc tinh 4 tu/s)" if estimated else ""))
     for n, s in enumerate(SHOTS):
         f = frame(s["t"] + 0.35)
         print("%2d  %6.2f s  %-16s %-7s hero=%-7s friend=%s" % (

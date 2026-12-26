@@ -69,6 +69,7 @@ end
 
 build("Hero", 10, rgb(215, 40, 40), rgb(35, 60, 130), 376548738)
 build("Friend", 5.5, rgb(250, 190, 20), rgb(45, 45, 55), 63690008)
+build("Double", 200, rgb(215, 40, 40), rgb(35, 60, 130), 376548738)
 game:GetService("ContentProvider"):PreloadAsync({folder})
 return "rig ok"
 """

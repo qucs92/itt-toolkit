@@ -22,3 +22,12 @@ py -3.13 qc.py
 Giữ `audio/words.json` nếu mốc từ hiện tại đã khớp giọng đọc. `check.py` nhận các mốc giây để chụp kiểm tra, còn `walkcheck.py` kiểm tra các đoạn đi bộ. Cả hai đều điều khiển Studio.
 
 Nếu không có lệnh `py`, dùng `.\.venv-sub\Scripts\python.exe` thay cho `py -3.13`. QC yêu cầu 1080x1920, 30 fps, lệch thời lượng tối đa 0,1 giây, âm lượng −14 ±2 LUFS và đỉnh tối đa −1 dBTP. QC báo đoạn đen từ 0,1 giây và đứng hình trên 2 giây. Mã thoát khác 0 khi có lỗi.
+
+## Kịch bản Đèn phố
+
+```powershell
+.\.venv-sub\Scripts\python.exe build_story.py
+.\.venv-sub\Scripts\python.exe timeline.py --story story/story_denpho.json --script story/giong_doc.txt
+```
+
+Khi chưa có `words.json` cạnh tệp kịch bản, timeline ước tính 4 từ/giây. Dùng `--words` để chỉ định mốc thật. Tọa độ nằm trong `locations.py`; hiên, cửa sổ và trạm xe còn tạm. Khi cần chọn kịch bản cho các lệnh render, đặt `ITT_STORY`, `ITT_SCRIPT` và `ITT_WORDS` trong môi trường PowerShell.

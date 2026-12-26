@@ -103,6 +103,15 @@ def apply(s, f):
                        *c["right"], *c["left"], c["face"]))
         if c.get("walk"):
             s.luau(WALK % (name, *c["walk"]))
+    if "double" in f:
+        c = f["double"]
+        s.luau(POSE % ("Double", c["lean"], c["drop"], c["thigh"], c["knee"], *c["head"][:2],
+                       *c["right"], *c["left"], c["face"]))
+        if c.get("walk"):
+            s.luau(WALK % ("Double", *c["walk"]))
+        x, z, yaw = c["at"]
+        s.luau("workspace.ITT_Rig.Double.HumanoidRootPart.CFrame = "
+               "CFrame.new(%.3f, 3, %.3f) * CFrame.Angles(0, math.rad(%.3f), 0) return \"ok\"" % (x, z, yaw))
     s.luau(SCENE % (f["light"], "true" if f["window"] else "false",
                     *f["hero"]["at"], *f["hero"]["head"], *f["friend"]["at"], *f["friend"]["head"]))
 
@@ -144,8 +153,10 @@ def main():
         apply(s, frame(0))
     finally:
         s.close()
+    columns = 5 if len(SHOTS) <= 15 else 8
+    rows = (len(SHOTS) + columns - 1) // columns
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "1", "-i", str(out / "s%02d.jpg"),
-        "-vf", "crop=trunc(ih*9/16):ih,scale=216:384,tile=5x3", "-frames:v", "1",
+        "-vf", f"crop=trunc(ih*9/16):ih,scale=216:384,tile={columns}x{rows}", "-frames:v", "1",
         str(out.parent / "shots.jpg")], check=True)
     print("XONG")
 
