@@ -42,7 +42,7 @@ WINDOW_CAMS = (
     ([441, 6.6, 8.6], [455, 5.0, 4]),
     ([439, 6.4, 2.4], [455, 5.2, 5.5]),
 )
-FACE_CAM = ([448.9, 6.2, 8.4], [446, 5.0, 5])  # tu cua so quay lai mat hero
+FACE_CAM = ([447.6, 6.2, 9.8], [446.6, 4.8, 5])  # tu cua so quay lai mat hero
 FACE_ROWS = ("17", "21")
 # Câu có bóng áo đỏ: đứng ở cửa sổ, sau lưng hero, hoặc trước mặt hero. Câu khác thì ẩn.
 DOUBLE_WINDOW = ("12", "13", "37", "38")

@@ -60,10 +60,11 @@ NIGHT_TUNE = """
 local L = game:GetService("Lighting")
 L.OutdoorAmbient = Color3.fromRGB(55, 72, 125)
 L.Ambient = Color3.fromRGB(40, 52, 95)
+L.ExposureCompensation = -0.2
 L.ITT_LocNight.TintColor = Color3.fromRGB(180, 195, 240)
 for _, d in ipairs(workspace.ITT_Models:GetDescendants()) do
     if d.Name == "ITT_WarmLight" and d:IsA("PointLight") then
-        d.Brightness = d.Brightness * 0.4
+        d.Brightness = d.Brightness * 0.65
         d.Color = Color3.fromRGB(255, 205, 140)
     end
 end
