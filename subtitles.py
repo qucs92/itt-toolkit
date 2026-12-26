@@ -83,7 +83,7 @@ for c, ch in enumerate(chunks):
     for j, i in enumerate(ch):
         a = words[i]["start"]
         b = words[ch[j + 1]]["start"] if j + 1 < len(ch) else end
-        text = " ".join("{\c&H00FFFF&}" + script[x] + "{\c&HFFFFFF&}" if x == i else script[x] for x in ch)
+        text = " ".join(r"{\c&H00FFFF&}" + script[x] + r"{\c&HFFFFFF&}" if x == i else script[x] for x in ch)
         lines.append(f"Dialogue: 0,{ts(a)},{ts(b)},Sub,{text}")
     print(f"{words[ch[0]]['start']:5.2f}  " + " ".join(script[x] for x in ch))
 
