@@ -6,6 +6,7 @@ if __name__ == "__main__":
     select_cli()
 from studio import Studio
 from rig import BUILD, POSE
+from props import PROPS
 from location_check import SETUP as PLACE_SETUP, APPLY_MODE
 from timeline import SHOTS, END, frame
 
@@ -99,6 +100,7 @@ def apply(s, f):
                % (x, c["y"] + 3, z, yaw))
     s.luau(SCENE % (f["light"], *f["hero"]["at"], *f["hero"]["head"], f["hero"]["y"],
                     *f["friend"]["at"], *f["friend"]["head"], f["friend"]["y"]))
+    s.luau(PROPS % (f["props"], f["age"]))
 
 def is_black(path):
     import re

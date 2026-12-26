@@ -194,7 +194,7 @@ def frame(t):
         cam = [[x - d * math.sin(a), y + height, z - d * math.cos(a)], [x, y + look, z]]
     else:
         cam = [mix(shot["cam"][0], shot["to"][0], u), mix(shot["cam"][1], shot["to"][1], u)]
-    return {"shot": n, "light": light, "cam": cam,
+    return {"shot": n, "props": shot.get("props", ""), "age": t - shot["t"], "light": light, "cam": cam,
             **{w: {"at": place_[w], "y": floor_y(*place_[w][:2]), "walk": walk.get(w), **moving(body(w, t), step.get(w))} for w in ACTORS}}
 
 if __name__ == "__main__":

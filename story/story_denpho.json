@@ -57,7 +57,8 @@
         0
       ],
       "angle": "side",
-      "who": "hero"
+      "who": "hero",
+      "props": "vali"
     },
     {
       "at": "Hàng xóm áo vàng đứng",
@@ -225,8 +226,31 @@
         200,
         0
       ],
-      "angle": "face",
-      "who": "hero"
+      "cam": [
+        [
+          475.0,
+          3.4,
+          2.4
+        ],
+        [
+          474,
+          2.2,
+          9
+        ]
+      ],
+      "to": [
+        [
+          475.0,
+          3.4,
+          2.4
+        ],
+        [
+          474,
+          2.2,
+          9
+        ]
+      ],
+      "props": "key"
     },
     {
       "at": "Hàng xóm áo vàng lại",
@@ -607,8 +631,31 @@
         200,
         0
       ],
-      "angle": "low",
-      "who": "hero"
+      "cam": [
+        [
+          475.0,
+          3.4,
+          2.4
+        ],
+        [
+          474,
+          2.2,
+          9
+        ]
+      ],
+      "to": [
+        [
+          475.0,
+          3.4,
+          2.4
+        ],
+        [
+          474,
+          2.2,
+          9
+        ]
+      ],
+      "props": "key"
     },
     {
       "at": "Tôi nhún vai tự trấn",
@@ -629,7 +676,8 @@
         0
       ],
       "angle": "high",
-      "who": "hero"
+      "who": "hero",
+      "props": "key"
     },
     {
       "at": "Tôi chợt nhớ lời dặn,",
@@ -650,7 +698,8 @@
         0
       ],
       "angle": "face",
-      "who": "hero"
+      "who": "hero",
+      "props": "key"
     },
     {
       "at": "Tôi cúi nhặt chiếc móc",
@@ -693,7 +742,8 @@
           2.8,
           9.3
         ]
-      ]
+      ],
+      "props": "key keyhand"
     },
     {
       "at": "Một vệt xích mờ hiện",
@@ -714,7 +764,8 @@
         0
       ],
       "angle": "low",
-      "who": "hero"
+      "who": "hero",
+      "props": "chain"
     },
     {
       "at": "Tôi lê bước tới trạm",
@@ -735,7 +786,8 @@
         0
       ],
       "angle": "high",
-      "who": "hero"
+      "who": "hero",
+      "props": "chain"
     },
     {
       "at": "Không có chuyến xe nào",
@@ -756,7 +808,8 @@
         0
       ],
       "angle": "face",
-      "who": "hero"
+      "who": "hero",
+      "props": "chain"
     },
     {
       "at": "Tôi ngồi suy nghĩ tại",
@@ -777,7 +830,8 @@
         0
       ],
       "angle": "side",
-      "who": "hero"
+      "who": "hero",
+      "props": "chain"
     },
     {
       "at": "Hàng xóm áo vàng bước",
@@ -798,7 +852,8 @@
         0
       ],
       "angle": "low",
-      "who": "friend"
+      "who": "friend",
+      "props": "chain"
     },
     {
       "at": "Anh chỉ ngược về phía",
@@ -819,7 +874,8 @@
         0
       ],
       "angle": "high",
-      "who": "friend"
+      "who": "friend",
+      "props": "chain"
     },
     {
       "at": "Tôi quay lại phố, thấy",
@@ -862,7 +918,8 @@
           4.0,
           4
         ]
-      ]
+      ],
+      "props": "chain"
     },
     {
       "at": "Bóng áo đỏ dưới đèn",
@@ -883,7 +940,8 @@
         180
       ],
       "angle": "side",
-      "who": "double"
+      "who": "double",
+      "props": "chain"
     },
     {
       "at": "Tôi vẫy tay đáp lại",
@@ -926,7 +984,8 @@
           4.0,
           4
         ]
-      ]
+      ],
+      "props": "chain"
     },
     {
       "at": "Lớp áo đỏ trên người",
@@ -947,7 +1006,8 @@
         0
       ],
       "angle": "high",
-      "who": "hero"
+      "who": "hero",
+      "props": "chain"
     },
     {
       "at": "Tôi nhìn qua cửa sổ",
@@ -1054,7 +1114,8 @@
         0
       ],
       "angle": "low",
-      "who": "hero"
+      "who": "hero",
+      "props": "chain"
     },
     {
       "at": "Hàng xóm áo vàng ăn",
@@ -1096,7 +1157,8 @@
         0
       ],
       "angle": "face",
-      "who": "friend"
+      "who": "friend",
+      "props": "loose"
     },
     {
       "at": "Tôi đứng dưới đèn, nhìn",
@@ -1117,7 +1179,8 @@
         0
       ],
       "angle": "side",
-      "who": "hero"
+      "who": "hero",
+      "props": "chain"
     },
     {
       "at": "Một chiếc vali khác lăn",
@@ -1138,7 +1201,8 @@
         0
       ],
       "angle": "low",
-      "who": "hero"
+      "who": "hero",
+      "props": "vali"
     },
     {
       "at": "Tôi vẫy tay chào người",
@@ -1201,7 +1265,8 @@
         0
       ],
       "angle": "side",
-      "who": "hero"
+      "who": "hero",
+      "props": "chain"
     }
   ],
   "events": [

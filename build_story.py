@@ -49,7 +49,14 @@ DOUBLE_WINDOW = ("12", "13", "37", "38")
 DOUBLE_BEHIND = ("18", "36")
 DOUBLE_FRONT = ("33", "34", "35")
 FRONT_POS = [474, 3, 180]
+ROW_PROPS = {"2": "vali", "43": "vali", "9": "key", "23": "key", "24": "key", "25": "key",
+             "26": "key keyhand", "41": "loose"}
+for n in (27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 39, 42, 46):
+    ROW_PROPS[str(n)] = "chain"
+KEY_CAM = ([475.0, 3.4, 2.4], [474, 2.2, 9])
 CUSTOM_CAMS = {
+    "9": KEY_CAM,
+    "23": KEY_CAM,
     "26": ([480.5, 4.4, 6.5], [474, 2.8, 9.3]),  # cúi nhặt, quay ngang
     "33": ([476.8, 6.2, 15], [473.6, 4.0, 4]),   # qua vai hero nhìn bóng
     "35": ([476.8, 6.2, 15], [473.6, 4.0, 4]),
@@ -109,6 +116,8 @@ def build(path):
             shot.update(cam=[pos, look], to=[pos, look])
         else:
             shot.update(angle=ANGLES[index % len(ANGLES)], who=actor)
+        if number in ROW_PROPS:
+            shot["props"] = ROW_PROPS[number]
         shots.append(shot)
         event = {"at": anchor, "who": actor, "pose": ACTION[action], "face": "creepy" if actor == "double" else FACE[emotion]}
         if action != "đứng":
