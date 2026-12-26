@@ -1,19 +1,17 @@
 # location_check.py: chup 6 goc workspace.ITT_Models -> preview\location.jpg
-import re, shutil, subprocess, time
+import json, re, shutil, subprocess, time
 from pathlib import Path
 from studio import Studio
-
-ROOT_PATH = 'workspace.ITT_Models["Small Town Street - Free Set"]["Small Town Street"]'
 
 # (ten, pos, look, mode)
 # mode: "day" | "dusk" | "night"
 SHOTS = [
-    ("01_rong_ngay",         [466, 13,  -38], [502, 13,   8],  "day"),
-    ("02_doc_via_he",        [487.5, 5.6, -34], [494, 6.5, 10], "day"),
-    ("03_tiem_banh_sach",    [466, 9,   -15], [496, 11, -15],  "day"),
-    ("04_ghe_dai_hoang_hon", [468, 5.8,  -5], [495, 7.5, -5],  "dusk"),
-    ("05_dem_doc_pho",       [486.5, 5.6, -34], [494, 7.0, 12], "night"),
-    ("06_dem_toan_canh",     [466, 14,  -38], [502, 13,   8],  "night"),
+    ("01_pho_ngay",          [476, 8.2, -52],  [478, 8.2,  10],  "day"),
+    ("02_hien_nha",          [471, 6.2, -16],  [448, 6.0, -11],  "dusk"),
+    ("03_phong_nhin_ra_pho", [438.5, 6.2, 5.8], [496, 7.2, -2.0], "night"),
+    ("04_tram_xe_buyt",      [476, 6.0, 11.5], [459, 6.0, 26.0], "night"),
+    ("05_dem_doc_pho",       [477, 5.8, -36],  [479, 7.0,  22],  "night"),
+    ("06_toan_canh_co",      [424, 42,  -66],  [482, 6.0,   4],  "day"),
 ]
 
 SETUP = """
@@ -38,30 +36,15 @@ local function effect(name)
     return e
 end
 local dayCC = effect("ITT_LocDay")
-dayCC.Saturation = 0.16 dayCC.Contrast = 0.1 dayCC.TintColor = Color3.fromRGB(255, 246, 236)
+dayCC.Saturation = 0.14 dayCC.Contrast = 0.08 dayCC.TintColor = Color3.fromRGB(255, 248, 238)
 local duskCC = effect("ITT_LocDusk")
-duskCC.Saturation = 0.12 duskCC.Contrast = 0.12 duskCC.TintColor = Color3.fromRGB(255, 228, 200)
+duskCC.Saturation = 0.12 duskCC.Contrast = 0.12 duskCC.TintColor = Color3.fromRGB(255, 224, 192)
 local nightCC = effect("ITT_LocNight")
-nightCC.Saturation = -0.15 nightCC.Contrast = 0.18 nightCC.TintColor = Color3.fromRGB(145, 170, 230)
+nightCC.Saturation = -0.05 nightCC.Contrast = 0.16 nightCC.TintColor = Color3.fromRGB(192, 198, 224)
 local air = L:FindFirstChild("ITT_LocAir") or Instance.new("Atmosphere")
-air.Name = "ITT_LocAir" air.Density = 0.28 air.Offset = 0.2 air.Haze = 1.2 air.Parent = L
+air.Name = "ITT_LocAir" air.Density = 0.24 air.Offset = 0.2 air.Haze = 1.0 air.Parent = L
 workspace.CurrentCamera.FieldOfView = 70
 pcall(function() game:GetService("Selection"):Set({}) end)
-local root = """ + ROOT_PATH + """
-for _, d in ipairs(root:GetDescendants()) do
-    if d:IsA("BasePart") and (d.Name == "Lamp light" or d.Name == "Shop light" or d.Name == "Lamp shade") then
-        local old = d:FindFirstChild("ITT_TempLight")
-        if old then old:Destroy() end
-        local pl = Instance.new("PointLight")
-        pl.Name = "ITT_TempLight"
-        pl.Color = Color3.fromRGB(255, 200, 120)
-        pl.Range = (d.Name == "Lamp light") and 34 or 22
-        pl.Brightness = (d.Name == "Lamp light") and 3.0 or 1.6
-        pl.Shadows = true
-        pl.Enabled = false
-        pl.Parent = d
-    end
-end
 return game:GetService("HttpService"):JSONEncode(backup)
 """
 
@@ -73,17 +56,17 @@ local dusk = mode == "dusk"
 if night then
     L.ClockTime = 0
     L.Brightness = 0.25
-    L.ExposureCompensation = -0.6
-    L.OutdoorAmbient = Color3.fromRGB(28, 36, 68)
-    L.Ambient = Color3.fromRGB(22, 28, 52)
+    L.ExposureCompensation = -0.55
+    L.OutdoorAmbient = Color3.fromRGB(30, 38, 70)
+    L.Ambient = Color3.fromRGB(26, 32, 56)
 elseif dusk then
     L.ClockTime = 17.7
-    L.Brightness = 1.2
+    L.Brightness = 1.25
     L.ExposureCompensation = -0.2
-    L.OutdoorAmbient = Color3.fromRGB(125, 100, 95)
-    L.Ambient = Color3.fromRGB(80, 68, 72)
+    L.OutdoorAmbient = Color3.fromRGB(128, 102, 95)
+    L.Ambient = Color3.fromRGB(82, 70, 74)
 else
-    L.ClockTime = 14
+    L.ClockTime = 14.5
     L.Brightness = 2.5
     L.ExposureCompensation = 0
     L.OutdoorAmbient = Color3.fromRGB(130, 138, 150)
@@ -96,27 +79,35 @@ local air = L:FindFirstChild("ITT_LocAir")
 if air then
     if night then
         air.Density = 0.34 air.Haze = 1.6
-        air.Color = Color3.fromRGB(45, 58, 115) air.Decay = Color3.fromRGB(20, 26, 58)
+        air.Color = Color3.fromRGB(42, 54, 105) air.Decay = Color3.fromRGB(18, 22, 50)
     elseif dusk then
-        air.Density = 0.3 air.Haze = 1.4
-        air.Color = Color3.fromRGB(235, 170, 130) air.Decay = Color3.fromRGB(145, 95, 95)
+        air.Density = 0.28 air.Haze = 1.3
+        air.Color = Color3.fromRGB(235, 175, 135) air.Decay = Color3.fromRGB(145, 98, 95)
     else
-        air.Density = 0.24 air.Haze = 1.0
+        air.Density = 0.22 air.Haze = 0.9
         air.Color = Color3.fromRGB(190, 215, 240) air.Decay = Color3.fromRGB(120, 150, 200)
     end
 end
-local root = """ + ROOT_PATH + """
-for _, d in ipairs(root:GetDescendants()) do
-    if d.Name == "ITT_TempLight" and d:IsA("PointLight") then
-        local isLamp = d.Parent.Name == "Lamp light"
+for _, d in ipairs(workspace.ITT_Models:GetDescendants()) do
+    if d.Name == "ITT_WarmLight" and d:IsA("PointLight") then
+        local p = d.Parent
+        local isStreet = p and p.Name == "Lamp light"
+        local isPorch = p and (p.Name == "PorchLamp" or p.Name == "BusLamp")
+        local isRoom = p and p.Name == "RoomLampShade"
         if night then
             d.Enabled = true
-            d.Range = isLamp and 32 or 18
-            d.Brightness = isLamp and 1.8 or 0.85
+            d.Color = Color3.fromRGB(255, 184, 78)
+            if isStreet then d.Range = 42 d.Brightness = 2.8
+            elseif isPorch then d.Range = 26 d.Brightness = 2.2
+            elseif isRoom then d.Range = 26 d.Brightness = 2.0
+            else d.Range = 20 d.Brightness = 1.2 end
         elseif dusk then
             d.Enabled = true
-            d.Range = isLamp and 24 or 14
-            d.Brightness = isLamp and 0.7 or 0.35
+            d.Color = Color3.fromRGB(255, 192, 92)
+            if isStreet then d.Range = 30 d.Brightness = 1.2
+            elseif isPorch then d.Range = 22 d.Brightness = 1.1
+            elseif isRoom then d.Range = 20 d.Brightness = 0.9
+            else d.Range = 16 d.Brightness = 0.55 end
         else
             d.Enabled = false
         end
@@ -140,9 +131,10 @@ for _, name in ipairs({"ITT_LocDay", "ITT_LocDusk", "ITT_LocNight", "ITT_LocAir"
     local e = L:FindFirstChild(name)
     if e then e:Destroy() end
 end
-local root = """ + ROOT_PATH + """
-for _, d in ipairs(root:GetDescendants()) do
-    if d.Name == "ITT_TempLight" then d:Destroy() end
+for _, d in ipairs(workspace.ITT_Models:GetDescendants()) do
+    if d.Name == "ITT_WarmLight" and d:IsA("PointLight") then
+        d.Enabled = true
+    end
 end
 return "restored"
 """
@@ -157,7 +149,6 @@ def is_black(path):
     return float(v["YHIGH"]) - float(v["YLOW"]) <= 6
 
 def main():
-    import json
     base = Path(__file__).parent / "preview"
     out = base / "location"
     shutil.rmtree(out, ignore_errors=True)
