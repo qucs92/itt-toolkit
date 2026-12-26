@@ -1,0 +1,12 @@
+audio/*.wav
+*.mp4
+*.jpg
+*.png
+.venv*/
+__pycache__/
+film_frames/
+frames/
+preview/
+*.bak*
+gui_claude*.txt
+*.log

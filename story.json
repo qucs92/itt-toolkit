@@ -1,0 +1,525 @@
+{
+ "home": {
+  "hero": [
+   10,
+   0,
+   0
+  ],
+  "friend": [
+   6.8,
+   5,
+   0
+  ]
+ },
+ "shots": [
+  {
+   "at": "Hôm đó",
+   "light": "day",
+   "cam": [
+    [
+     10,
+     5.5,
+     -13
+    ],
+    [
+     10,
+     3,
+     0
+    ]
+   ],
+   "to": [
+    [
+     10,
+     5,
+     -12
+    ],
+    [
+     10,
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "at": "tôi vừa chuyển",
+   "angle": "face",
+   "who": "hero"
+  },
+  {
+   "at": "Mọi người",
+   "cam": [
+    [
+     6,
+     5.5,
+     -14
+    ],
+    [
+     8.4,
+     3,
+     2
+    ]
+   ],
+   "to": [
+    [
+     6,
+     5.2,
+     -13
+    ],
+    [
+     8.4,
+     3,
+     2
+    ]
+   ]
+  },
+  {
+   "at": "vẫy tay chào",
+   "cam": [
+    [
+     7.0,
+     4.9,
+     -1.5
+    ],
+    [
+     7.0,
+     4.3,
+     5
+    ]
+   ],
+   "to": [
+    [
+     7.0,
+     4.9,
+     -1.2
+    ],
+    [
+     7.0,
+     4.3,
+     5
+    ]
+   ]
+  },
+  {
+   "at": "Nhưng có",
+   "cam": [
+    [
+     10,
+     5,
+     -9
+    ],
+    [
+     10,
+     4,
+     0
+    ]
+   ],
+   "to": [
+    [
+     10,
+     4.7,
+     -5
+    ],
+    [
+     10,
+     4.4,
+     0
+    ]
+   ]
+  },
+  {
+   "at": "không ai",
+   "angle": "low",
+   "who": "friend"
+  },
+  {
+   "at": "Tối hôm ấy",
+   "light": "night",
+   "window": true,
+   "hero": [
+    200,
+    0,
+    0
+   ],
+   "friend": [
+    9,
+    6,
+    0
+   ],
+   "cam": [
+    [
+     9,
+     7,
+     -6
+    ],
+    [
+     9,
+     3.2,
+     6
+    ]
+   ],
+   "to": [
+    [
+     9,
+     6.4,
+     -4.9
+    ],
+    [
+     9,
+     3.4,
+     6
+    ]
+   ]
+  },
+  {
+   "at": "Anh ta vẫn",
+   "hero": [
+    200,
+    0,
+    0
+   ],
+   "friend": [
+    9,
+    6,
+    0
+   ],
+   "cam": [
+    [
+     9,
+     5,
+     0
+    ],
+    [
+     9,
+     4.3,
+     6
+    ]
+   ],
+   "to": [
+    [
+     9,
+     4.7,
+     2.5
+    ],
+    [
+     9,
+     4.5,
+     6
+    ]
+   ]
+  },
+  {
+   "at": "Sáng hôm sau",
+   "light": "morning",
+   "hero": [
+    11.6,
+    4,
+    65
+   ],
+   "friend": [
+    6.6,
+    4,
+    -65
+   ],
+   "cam": [
+    [
+     9,
+     5,
+     -7
+    ],
+    [
+     9,
+     3.6,
+     4
+    ]
+   ],
+   "to": [
+    [
+     9,
+     4.8,
+     -6.5
+    ],
+    [
+     9,
+     3.7,
+     4
+    ]
+   ]
+  },
+  {
+   "at": "Anh ta nghiêng",
+   "hero": [
+    200,
+    0,
+    0
+   ],
+   "friend": [
+    7.8,
+    4,
+    0
+   ],
+   "angle": "face",
+   "who": "friend"
+  },
+  {
+   "at": "Sau đó",
+   "friend": [
+    7.2,
+    -0.7,
+    -90
+   ],
+   "cam": [
+    [
+     8.6,
+     4.8,
+     -9.5
+    ],
+    [
+     8.6,
+     4,
+     0
+    ]
+   ],
+   "to": [
+    [
+     8.6,
+     4.8,
+     -9
+    ],
+    [
+     8.6,
+     4.1,
+     0
+    ]
+   ]
+  },
+  {
+   "at": "và thì thầm",
+   "friend": [
+    7.2,
+    -0.7,
+    -90
+   ],
+   "cam": [
+    [
+     8.7,
+     4.6,
+     -7.4
+    ],
+    [
+     8.7,
+     4,
+     0
+    ]
+   ],
+   "to": [
+    [
+     8.7,
+     4.5,
+     -6.2
+    ],
+    [
+     8.7,
+     4.1,
+     0
+    ]
+   ]
+  },
+  {
+   "at": "nếu muốn sống",
+   "light": "night",
+   "hero": [
+    200,
+    0,
+    0
+   ],
+   "friend": [
+    8.2,
+    0,
+    0
+   ],
+   "angle": "face",
+   "who": "friend"
+  },
+  {
+   "at": "đừng để họ",
+   "hero": [
+    200,
+    0,
+    0
+   ],
+   "friend": [
+    8.2,
+    0,
+    0
+   ],
+   "angle": "low",
+   "who": "friend"
+  }
+ ],
+ "events": [
+  {
+   "at": "Hôm đó",
+   "who": "hero",
+   "pose": "idle",
+   "face": "neutral"
+  },
+  {
+   "at": "Hôm đó",
+   "who": "friend",
+   "pose": "idle",
+   "face": "happy"
+  },
+  {
+   "at": "Mọi người",
+   "who": "friend",
+   "pose": "wave"
+  },
+  {
+   "at": "vẫy tay chào",
+   "who": "hero",
+   "pose": "wave",
+   "face": "happy"
+  },
+  {
+   "at": "Nhưng có",
+   "who": "hero",
+   "pose": "idle",
+   "face": "neutral"
+  },
+  {
+   "at": "không ai",
+   "who": "hero",
+   "pose": "startle",
+   "face": "scared"
+  },
+  {
+   "at": "không ai",
+   "who": "friend",
+   "pose": "idle",
+   "face": "creepy"
+  },
+  {
+   "at": "Tối hôm ấy",
+   "who": "hero",
+   "pose": "idle",
+   "face": "scared"
+  },
+  {
+   "at": "Người hàng xóm",
+   "who": "friend",
+   "head": [
+    0,
+    0,
+    14
+   ]
+  },
+  {
+   "at": "Sáng hôm sau",
+   "who": "hero",
+   "pose": "shrug",
+   "face": "neutral"
+  },
+  {
+   "at": "Sáng hôm sau",
+   "who": "friend",
+   "pose": "idle",
+   "face": "happy",
+   "head": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": "anh đứng",
+   "who": "hero",
+   "pose": "point"
+  },
+  {
+   "at": "cả đêm",
+   "who": "hero",
+   "pose": "idle"
+  },
+  {
+   "at": "Anh ta nghiêng",
+   "who": "friend",
+   "head": [
+    0,
+    0,
+    18
+   ]
+  },
+  {
+   "at": "ở đây",
+   "who": "friend",
+   "face": "creepy",
+   "pose": "explain"
+  },
+  {
+   "at": "Sau đó",
+   "who": "hero",
+   "pose": "idle",
+   "face": "scared"
+  },
+  {
+   "at": "Sau đó",
+   "who": "friend",
+   "head": [
+    0,
+    0,
+    0
+   ],
+   "face": "neutral",
+   "pose": "idle"
+  },
+  {
+   "at": "và thì thầm",
+   "who": "friend",
+   "pose": "whisper",
+   "face": "creepy"
+  },
+  {
+   "at": "nếu muốn sống",
+   "who": "friend",
+   "pose": "idle",
+   "face": "neutral"
+  },
+  {
+   "at": "đừng để họ",
+   "who": "friend",
+   "face": "creepy"
+  }
+ ],
+ "moves": [
+  {
+   "at": "Hôm đó",
+   "who": "hero",
+   "dur": 2.6,
+   "from": [
+    10,
+    4,
+    0
+   ],
+   "to": [
+    10,
+    0,
+    0
+   ]
+  },
+  {
+   "at": "Sau đó",
+   "who": "friend",
+   "dur": 2.4,
+   "from": [
+    4.4,
+    -0.7,
+    -90
+   ],
+   "to": [
+    7.2,
+    -0.7,
+    -90
+   ]
+  }
+ ]
+}

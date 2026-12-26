@@ -1,0 +1,97 @@
+import difflib, json, math, os, re, subprocess, sys, unicodedata
+from pathlib import Path
+
+os.chdir(Path(__file__).parent)
+script = Path("script.txt").read_text(encoding="utf-8-sig").split()
+heard = json.loads(Path("audio/words.json").read_text(encoding="utf-8"))
+duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
+    "format=duration", "-of", "csv=p=0", "audio/voice.wav"]).decode().strip())
+
+def norm(w):
+    return re.sub(r"[^\w]", "", unicodedata.normalize("NFC", w).lower())
+
+times = [None] * len(script)
+matcher = difflib.SequenceMatcher(None, [norm(w) for w in script],
+    [norm(w["word"]) for w in heard], autojunk=False)
+for a, b, size in matcher.get_matching_blocks():
+    for k in range(size):
+        times[a + k] = (heard[b + k]["start"], heard[b + k]["end"])
+
+matched = sum(t is not None for t in times)
+print("Khop %d/%d tu (Whisper nghe %d tu)" % (matched, len(script), len(heard)))
+if matched < 0.6 * len(script):
+    sys.exit("DUNG: khop qua it. Kiem tra script.txt, voice.wav va chay lai words.py.")
+
+i, n = 0, len(script)
+while i < n:
+    if times[i] is not None:
+        i += 1
+        continue
+    j = i
+    while j < n and times[j] is None:
+        j += 1
+    first = i
+    lo = times[i - 1][1] if i > 0 else 0.0
+    hi = times[j][0] if j < n else duration
+    if hi - lo < 0.1 * (j - i):
+        if i > 0:
+            first = i - 1
+            lo = times[first][0]
+        elif j < n:
+            hi = times[j][1]
+            j += 1
+    total = sum(len(w) for w in script[first:j])
+    t = lo
+    for k in range(first, j):
+        step = (hi - lo) * len(script[k]) / total
+        times[k] = (t, t + step)
+        t += step
+    i = j
+
+words = [{"start": s, "end": e} for s, e in times]
+
+clauses, cur = [], []
+for i, w in enumerate(script):
+    cur.append(i)
+    if re.search(r"[.,:;!?]$", w) or i == len(script) - 1:
+        clauses.append(cur)
+        cur = []
+
+chunks = []
+for c in clauses:
+    k = math.ceil(len(c) / 3)
+    size, extra = divmod(len(c), k)
+    p = 0
+    for j in range(k):
+        m = size + (1 if j < extra else 0)
+        chunks.append(c[p:p + m])
+        p += m
+
+def ts(t):
+    cs = int(round(t * 100))
+    return f"{cs//360000}:{cs//6000%60:02d}:{cs//100%60:02d}.{cs%100:02d}"
+
+lines = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "",
+    "[V4+ Styles]",
+    "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV",
+    "Style: Sub,Arial,80,&H00FFFFFF,&H00000000,&H80000000,-1,1,6,2,2,60,60,420", "",
+    "[Events]", "Format: Layer, Start, End, Style, Text"]
+
+for c, ch in enumerate(chunks):
+    limit = words[chunks[c + 1][0]]["start"] if c + 1 < len(chunks) else duration
+    end = min(words[ch[-1]]["end"] + 0.3, limit)
+    for j, i in enumerate(ch):
+        a = words[i]["start"]
+        b = words[ch[j + 1]]["start"] if j + 1 < len(ch) else end
+        text = " ".join("{\c&H00FFFF&}" + script[x] + "{\c&HFFFFFF&}" if x == i else script[x] for x in ch)
+        lines.append(f"Dialogue: 0,{ts(a)},{ts(b)},Sub,{text}")
+    print(f"{words[ch[0]]['start']:5.2f}  " + " ".join(script[x] for x in ch))
+
+Path("audio/subs.ass").write_text("\n".join(lines), encoding="utf-8-sig")
+
+subprocess.run(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", "clip.mp4",
+    "-i", "audio/voice.wav", "-map", "0:v", "-map", "1:a",
+    "-vf", "scale=1080:1920,ass=audio/subs.ass",
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+    "-t", str(duration), "final_test.mp4"], check=True)
+print("Done: final_test.mp4", duration, "s")
