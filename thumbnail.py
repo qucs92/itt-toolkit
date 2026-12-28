@@ -9,8 +9,8 @@ import tempfile
 import unicodedata
 
 
-def wrap_title(title, max_width=10.0):
-    """Ngắt dòng theo chiều rộng ước tính tính bằng đơn vị em."""
+def wrap_title(title):
+    """Chia tiêu đề thành tối đa hai dòng cân đối."""
     def width(word):
         total = 0.0
         for char in unicodedata.normalize("NFD", word):
@@ -26,17 +26,28 @@ def wrap_title(title, max_width=10.0):
                 total += 0.65
         return total
 
-    lines, line = [], ""
-    for word in title.split():
-        candidate = f"{line} {word}" if line else word
-        if line and width(candidate) > max_width:
-            lines.append(line)
-            line = word
-        else:
-            line = candidate
-    if line:
-        lines.append(line)
-    return lines, max((width(line) for line in lines), default=1)
+    words = title.split()
+    if len(words) == 2:
+        lines = [" ".join(words)]
+    else:
+        splits = [(" ".join(words[:i]), " ".join(words[i:]))
+                  for i in range(1, len(words))]
+        lines = min(splits, key=lambda pair: max(width(s) for s in pair))
+    return lines, max(width(line) for line in lines)
+
+
+def default_font():
+    """Ưu tiên Roboto Bold trong thư mục font Windows."""
+    folders = [Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"]
+    if os.environ.get("LOCALAPPDATA"):
+        folders.append(Path(os.environ["LOCALAPPDATA"]) / "Microsoft/Windows/Fonts")
+    for folder in folders:
+        if folder.is_dir():
+            for path in sorted(folder.iterdir()):
+                name = path.stem.lower().replace(" ", "").replace("-", "").replace("_", "")
+                if name == "robotobold" and path.suffix.lower() in (".ttf", ".otf"):
+                    return path
+    return folders[0] / "arialbd.ttf"
 
 
 def main():
@@ -55,17 +66,17 @@ def main():
         parser.error(f"Không tìm thấy ảnh: {source}")
     if source == output:
         parser.error("Ảnh đầu ra phải khác ảnh đầu vào.")
-    if not title:
-        parser.error("Tiêu đề không được để trống.")
+    if not 2 <= len(title.split()) <= 4:
+        parser.error("Tiêu đề cần từ 2 đến 4 từ.")
     if output.suffix.lower() not in (".png", ".jpg", ".jpeg"):
         parser.error("Đầu ra phải là PNG hoặc JPG.")
-    font = args.font or Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "arialbd.ttf"
+    font = args.font or default_font()
     if not font.is_file():
         parser.error("Không tìm thấy font. Hãy truyền --font tới font đậm hỗ trợ tiếng Việt.")
 
     lines, widest = wrap_title(title)
     # Giới hạn cả chiều rộng và chiều cao vùng tiêu đề.
-    size = max(1, min(104, int(920 / widest), int(520 / (1.45 * len(lines)))))
+    size = max(1, min(220, int(900 / widest), int(400 / (1.45 * len(lines)))))
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         work = Path(tmp)
         shutil.copyfile(font, work / "font.ttf")
@@ -73,10 +84,9 @@ def main():
         filters = (
             "scale=1080:1920:force_original_aspect_ratio=increase,"
             "crop=1080:1920,setsar=1,"
-            "drawbox=x=0:y=1160:w=iw:h=650:color=black@0.52:t=fill,"
             f"drawtext=fontfile=font.ttf:textfile=title.txt:expansion=none:"
-            f"fontsize={size}:fontcolor=white:borderw=5:bordercolor=black:"
-            "line_spacing=12:x=(w-text_w)/2:y=1485-text_h/2"
+            f"fontsize={size}:fontcolor=white:borderw=8:bordercolor=black:"
+            "line_spacing=12:text_align=center:x=(w-text_w)/2:y=1344-text_h/2"
         )
         subprocess.run([
             "ffmpeg", "-hide_banner", "-v", "error", "-y" if args.overwrite else "-n",
