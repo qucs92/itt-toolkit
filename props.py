@@ -15,7 +15,12 @@ local function has(n) return string.find(shown, n, 1, true) ~= nil end
 local function foot(m) return m.HumanoidRootPart.CFrame * CFrame.new(0, -3, 0) end
 local metal = rgb(190, 195, 205)
 local function link(cf, i)
-    part(V(0.42, 0.14, 0.26), cf * CFrame.Angles(0, 0, math.rad((i %% 2) * 90)), metal, Enum.Material.Metal)
+    local ring = cf * CFrame.Angles(0, 0, math.rad((i %% 2) * 90))
+    local steel = rgb(85, 91, 100)
+    for _, s in ipairs({-1, 1}) do
+        part(V(0.42, 0.055, 0.055), ring * CFrame.new(0, s * 0.1025, 0), steel, Enum.Material.Metal)
+        part(V(0.055, 0.15, 0.055), ring * CFrame.new(s * 0.1825, 0, 0), steel, Enum.Material.Metal)
+    end
 end
 if has("vali") then
     local c = foot(rig.Hero) * CFrame.new(-2, 0, -0.6)

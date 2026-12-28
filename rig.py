@@ -16,7 +16,7 @@ for mood, id in pairs(""" + FACES + """) do
     res:Destroy()
 end
 local R = CF(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0)
-local skin = rgb(245, 205, 160)
+local skin = rgb(225, 185, 145)
 
 local function build(name, x, shirt, pants, hairId)
     local m = Instance.new("Model") m.Name = name m.Parent = folder
