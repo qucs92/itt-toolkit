@@ -23,7 +23,7 @@ local function link(cf, i)
     end
 end
 if has("vali") then
-    local c = foot(rig.Hero) * CFrame.new(-2, 0, -0.8)
+    local c = foot(rig.Hero) * CFrame.new(-1.7, 0, 1.0)
     part(V(1.3, 1.8, 0.7), c * CFrame.new(0, 1.15, 0), rgb(40, 120, 110))
     part(V(1.34, 0.18, 0.74), c * CFrame.new(0, 1.15, 0), rgb(25, 70, 65))
     for _, x in ipairs({-0.35, 0.35}) do

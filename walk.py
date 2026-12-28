@@ -2,7 +2,7 @@
 import math
 
 STRIDE, DUTY, REACH = 2.8, 0.55, 0.77  # stud/chu ky, ti le cham dat, nua sai chan
-HIGH, BOB, LIFT, FULL = 1.98, 0.14, 0.32, 1.999
+HIGH, BOB, LIFT, FULL = 1.98, 0.14, 0.45, 1.999
 
 def _ease(x):
     x = min(max(x, 0.0), 1.0)
@@ -28,8 +28,10 @@ def pose(done, total=None):
         out["legs"].append((math.degrees(thigh), math.degrees(knee)))
         out["feet"].append((f, up))
     for f, _ in out["feet"]:  # tay danh nguoc voi chan cung ben
-        swing = -24 * f / REACH
+        swing = -36 * f / REACH
         out["arms"].append((swing, 12 + 0.6 * max(swing, 0)))
+    out["twist"] = -7 * amp * math.cos(2 * math.pi * p)
+    out["roll"] = 3 * amp * math.sin(2 * math.pi * p)
     return out
 
 HEAD = """
@@ -42,11 +44,13 @@ local R = CF(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0)
 
 def luau(name, walk, lean, drop, right_free, left_free):
     g = pose(*walk)
-    lines = ["m.HumanoidRootPart.RootJoint.C0 = CF(0, %.4f, 0) * X(%.3f) * CF(0, 1, 0) * R"
-             % (drop + g["drop"] - 1, lean)]
+    lines = ["m.HumanoidRootPart.RootJoint.C0 = CF(0, %.4f, 0) * X(%.3f) * CFrame.Angles(0, rad(%.3f), rad(%.3f)) * CF(0, 1, 0) * R"
+             % (drop + g["drop"] - 1, lean, g["twist"], g["roll"]),
+             "m.Torso.Neck.C1 = CF(0, -0.5, 0) * CFrame.Angles(0, rad(%.3f), 0) * R" % g["twist"]]
     for i, (side, s, free) in enumerate((("Right", 1, right_free), ("Left", -1, left_free))):
         thigh, knee = g["legs"][i]
-        lines.append('m.Torso["%s Hip"].C0 = CF(%d, -1, 0) * X(%.3f) * Q(%d)' % (side, s, thigh - lean, s))
+        lines.append('m.Torso["%s Hip"].C0 = CF(%d, -1, 0) * CFrame.Angles(0, rad(%.3f), rad(%.3f)) * X(%.3f) * Q(%d)'
+                     % (side, s, -g["twist"], -g["roll"], thigh - lean, s))
         lines.append('m["%s Leg"]["%s Knee"].C0 = CF(0, -0.5, 0) * X(%.3f)' % (side, side, -knee))
         if free:
             swing, elbow = g["arms"][i]
@@ -61,7 +65,7 @@ local torso = m.Torso
 local P = Vector3.new(-1.5, 0.5, 0)
 local root = m.HumanoidRootPart
 local t = root.CFrame * root.RootJoint.C0 * root.RootJoint.C1:Inverse()
-local v = t:PointToObjectSpace(root.CFrame:PointToWorldSpace(Vector3.new(-1.85, -0.5, -0.8))) - P
+local v = t:PointToObjectSpace(root.CFrame:PointToWorldSpace(Vector3.new(-1.55, -0.5, 0.95))) - P
 local e = math.acos(math.clamp((v.Magnitude ^ 2 - 1.25), -1, 1))
 local h = Vector3.new(0, -0.5 - math.cos(e), -math.sin(e))
 local axis = h.Unit:Cross(v.Unit)
