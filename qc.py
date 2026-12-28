@@ -60,6 +60,31 @@ def freeze_intervals(log, video_duration):
     return [(a, b) for a, b in intervals if b - a > 2]
 
 
+def check_subtitles(path, voice):
+    """Kiểm tra ASS và mốc thời gian mà không cần video."""
+    def seconds(value):
+        h, m, s = value.split(":")
+        return int(h) * 3600 + int(m) * 60 + float(s)
+
+    ass = path.read_text(encoding="utf-8-sig")
+    style = next((line for line in ass.splitlines() if line.startswith("Style: Sub,")), "")
+    fields = style.split(",")
+    if len(fields) != 23 or fields[2] != "80" or fields[5] != "&H00000000" or fields[7] != "-1" or fields[16] != "6":
+        raise ValueError("Style thiếu hoặc sai chữ đậm, cỡ hay viền")
+    events = [line.split(",", 4) for line in ass.splitlines() if line.startswith("Dialogue:")]
+    if not events:
+        raise ValueError("Không có phụ đề")
+    length = duration(probe(voice), "audio")
+    previous = 0.0
+    for _, start, end, name, text in events:
+        a, b = seconds(start), seconds(end)
+        count = len(re.sub(r"\{[^}]*\}", "", text).split())
+        if name != "Sub" or not 2 <= count <= 4 or a < previous or b <= a or b > length + 0.1:
+            raise ValueError(f"Cụm hoặc thời gian không hợp lệ: {start}–{end}, {count} từ")
+        previous = b
+    return len(events), length
+
+
 def main():
     project = select_cli()
     if hasattr(sys.stdout, "reconfigure"):
@@ -67,7 +92,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", nargs="?", type=Path, default=ROOT / project.final)
     parser.add_argument("voice", nargs="?", type=Path, default=ROOT / project.voice)
+    parser.add_argument("--subtitles-only", action="store_true", help="Chỉ kiểm ASS và giọng đọc")
     args = parser.parse_args()
+    if args.subtitles_only:
+        try:
+            count, length = check_subtitles(ROOT / project.subtitles, args.voice)
+            print(f"ĐẠT Phụ đề: {count} sự kiện, giọng {length:.2f}s")
+            return 0
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError) as exc:
+            print(f"LỖI Phụ đề: {exc}")
+            return 1
     failures = 0
 
     def report(label, ok, detail):

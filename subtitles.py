@@ -1,9 +1,14 @@
-import difflib, json, math, os, re, subprocess, sys, unicodedata
+import argparse, difflib, json, math, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 from project import select_cli
 
 os.chdir(Path(__file__).parent)
 project = select_cli()
+parser = argparse.ArgumentParser(description="Tạo phụ đề và ghép giọng đọc.")
+parser.add_argument("--ass-only", action="store_true", help="Chỉ tạo ASS, không xuất video")
+args = parser.parse_args()
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 script = project.script.read_text(encoding="utf-8-sig").split()
 heard = json.loads(project.words.read_text(encoding="utf-8"))
 duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
@@ -69,14 +74,23 @@ for c in clauses:
         chunks.append(c[p:p + m])
         p += m
 
+# Ghép cụm đơn lẻ với cụm bên cạnh để giữ 2–4 từ mỗi lần.
+for index in range(len(chunks) - 1, -1, -1):
+    if index >= len(chunks) or len(chunks[index]) != 1:
+        continue
+    if index > 0 and len(chunks[index - 1]) < 4:
+        chunks[index - 1].extend(chunks.pop(index))
+    elif index + 1 < len(chunks) and len(chunks[index + 1]) < 4:
+        chunks[index].extend(chunks.pop(index + 1))
+
 def ts(t):
     cs = int(round(t * 100))
     return f"{cs//360000}:{cs//6000%60:02d}:{cs//100%60:02d}.{cs%100:02d}"
 
 lines = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "",
     "[V4+ Styles]",
-    "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV",
-    "Style: Sub,Arial,80,&H00FFFFFF,&H00000000,&H80000000,-1,1,6,2,2,60,60,420", "",
+    "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+    "Style: Sub,Arial,80,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,60,60,420,1", "",
     "[Events]", "Format: Layer, Start, End, Style, Text"]
 
 for c, ch in enumerate(chunks):
@@ -90,6 +104,9 @@ for c, ch in enumerate(chunks):
     print(f"{words[ch[0]]['start']:5.2f}  " + " ".join(script[x] for x in ch))
 
 project.subtitles.write_text("\n".join(lines), encoding="utf-8-sig")
+print("Đã tạo:", project.subtitles)
+if args.ass_only:
+    sys.exit(0)
 
 preprocess = "acompressor=threshold=0.03:ratio=3:attack=2:release=100,"
 measurement = subprocess.run(
