@@ -37,31 +37,77 @@
       ],
       "cam": [
         [
-          467.5,
-          5.8,
-          -19.5
+          474.6,
+          2.3,
+          4.2
         ],
         [
-          465.8,
-          4.4,
-          -26
+          474.2,
+          0.85,
+          7.6
         ]
       ],
       "to": [
         [
-          469,
-          9,
-          -3
+          474.3,
+          1.9,
+          5.2
         ],
         [
-          462.5,
-          4,
-          -16
+          474.1,
+          0.85,
+          7.6
         ]
       ],
       "glide": true,
-      "walkers": true,
-      "props": "vali"
+      "walkers": false,
+      "props": "key hook"
+    },
+    {
+      "at": "bao giờ tắt kể",
+      "light": "day",
+      "hero": [
+        466,
+        -26,
+        164
+      ],
+      "friend": [
+        455.5,
+        -8,
+        -125
+      ],
+      "double": [
+        200,
+        200,
+        0
+      ],
+      "cam": [
+        [
+          464.0,
+          2.4,
+          0.0
+        ],
+        [
+          455.5,
+          2.6,
+          -8.0
+        ]
+      ],
+      "to": [
+        [
+          458.6,
+          6.0,
+          -5.8
+        ],
+        [
+          455.5,
+          5.9,
+          -8.0
+        ]
+      ],
+      "glide": true,
+      "walkers": false,
+      "props": "key hook"
     },
     {
       "at": "Tôi kéo vali bước vào",
@@ -3826,6 +3872,12 @@
       "who": "hero",
       "pose": "idle",
       "face": "neutral"
+    },
+    {
+      "at": "bao giờ tắt kể",
+      "who": "friend",
+      "pose": "idle",
+      "face": "scared"
     },
     {
       "at": "Tôi kéo vali bước vào",
