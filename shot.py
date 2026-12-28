@@ -93,7 +93,7 @@ return "walkers ok"
 
 def walkers(s, f):
     """Nguoi di duong: (x, z luc dau, toc do stud/giay theo +Z)."""
-    for name, x, z0, v in (("Walker1", 463, -52, 1.8), ("Walker2", 469, -34, -1.0)):
+    for name, x, z0, v in (("Walker1", 463, -52, 1.3), ("Walker2", 469, -34, -1.0)):
         z = z0 + v * f["t"]
         if not f["walkers"]:
             x, z = 200, 200
@@ -102,6 +102,72 @@ def walkers(s, f):
         s.luau("workspace.ITT_Rig.%s.HumanoidRootPart.CFrame = CFrame.new(%.3f, %.3f, %.3f) "
                "* CFrame.Angles(0, math.rad(%d), 0) return \"ok\""
                % (name, x, floor_y(x, z) + 3, z, 180 if v > 0 else 0))
+
+# An tam cot mong dung chan giua may va nhan vat (chi canh may troi, giu nguyen ca canh)
+HIDE = """
+local CS = game:GetService("CollectionService")
+local key = "%s"
+if workspace.ITT_Set:GetAttribute("HideKey") ~= key then
+    workspace.ITT_Set:SetAttribute("HideKey", key)
+    for _, p in ipairs(CS:GetTagged("ITT_Hidden")) do
+        p.Transparency = p:GetAttribute("ITT_Old")
+        CS:RemoveTag(p, "ITT_Hidden")
+    end
+    local cams, targets, names = {%s}, {%s}, {}
+    local function hits(p, a, b)
+        local o = p.CFrame:PointToObjectSpace(a)
+        local d = p.CFrame:PointToObjectSpace(b) - o
+        local lo, hi = 0, 0.95
+        for _, k in ipairs({"X", "Y", "Z"}) do
+            local h = p.Size[k] / 2 + 0.4
+            if math.abs(d[k]) < 1e-6 then
+                if math.abs(o[k]) > h then return false end
+            else
+                local t1, t2 = (-h - o[k]) / d[k], (h - o[k]) / d[k]
+                lo, hi = math.max(lo, math.min(t1, t2)), math.min(hi, math.max(t1, t2))
+                if lo > hi then return false end
+            end
+        end
+        return true
+    end
+    for _, p in ipairs(workspace.ITT_Models:GetDescendants()) do
+        if p:IsA("BasePart") and p.Transparency < 1 then
+            local s, cf = p.Size, p.CFrame
+            local dims = {s.X, s.Y, s.Z}
+            table.sort(dims)
+            local axis = s.X == dims[3] and cf.RightVector or s.Y == dims[3] and cf.UpVector or cf.LookVector
+            if dims[2] <= 1.8 and dims[3] >= 4 and math.abs(axis.Y) > 0.9 then
+                local found = false
+                for _, a in ipairs(cams) do
+                    for _, b in ipairs(targets) do
+                        found = found or hits(p, a, b)
+                    end
+                end
+                if found then
+                    p:SetAttribute("ITT_Old", p.Transparency)
+                    CS:AddTag(p, "ITT_Hidden")
+                    p.Transparency = 1
+                    table.insert(names, p.Name)
+                end
+            end
+        end
+    end
+    print("ITT_HIDE " .. key .. ": " .. #names .. " " .. table.concat(names, ", "))
+end
+return "ok"
+"""
+
+def hide(s, f):
+    shot = SHOTS[f["shot"]]
+    cams, targets = [], []
+    if shot.get("glide"):
+        for i in range(5):
+            cams.append([a + (b - a) * i / 4 for a, b in zip(shot["cam"][0], shot["to"][0])])
+        for who in ("hero", "friend"):
+            x, z = shot[who][:2]
+            targets += [[x, floor_y(x, z) + h, z] for h in (2, 3.5, 4.8)]
+    vec = lambda points: ", ".join("Vector3.new(%.3f, %.3f, %.3f)" % tuple(p) for p in points)
+    s.luau(HIDE % (f["shot"], vec(cams), vec(targets)))
 
 def setup(s):
     """Dung nhan vat va anh sang tren dia diem co san."""
@@ -134,6 +200,7 @@ def apply(s, f):
                     *f["friend"]["at"], *f["friend"]["head"], f["friend"]["y"]))
     s.luau(PROPS % (f["props"], f["age"]))
     walkers(s, f)
+    hide(s, f)
 
 def is_black(path):
     import re
