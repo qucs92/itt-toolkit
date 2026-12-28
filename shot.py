@@ -94,7 +94,7 @@ return "walkers ok"
 def walkers(s, f):
     """Nguoi di duong: (x, z luc dau, toc do stud/giay theo +Z)."""
     for name, x, z0, v in (("Walker1", 463, -52, 1.3), ("Walker2", 469, -34, -1.0)):
-        z = z0 + v * f["t"]
+        z = (z0 + v * f["t"] + 60) % 120 - 60  # di het pho thi quay vong
         if not f["walkers"]:
             x, z = 200, 200
         ph = 2 * math.pi * abs(v) * f["t"] / 3.8

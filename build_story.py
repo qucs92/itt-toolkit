@@ -6,6 +6,7 @@ from pathlib import Path
 
 from locations import LOCATIONS
 from opening import apply_opening
+from follow import apply_follow
 
 ROOT = Path(__file__).resolve().parent
 ACTION = {
@@ -135,6 +136,6 @@ if __name__ == "__main__":
     parser.add_argument("--input", type=Path, default=ROOT / "story/kich_ban.md")
     parser.add_argument("--output", type=Path, default=ROOT / "story/story_denpho.json")
     args = parser.parse_args()
-    data = apply_opening(build(args.input))
+    data = apply_follow(apply_opening(build(args.input)), list(rows(args.input)))
     args.output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Đã tạo {args.output}: {len(data['shots'])} cảnh, {len(data['events'])} sự kiện, {len(data['moves'])} di chuyển")
