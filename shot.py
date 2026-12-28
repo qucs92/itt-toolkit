@@ -10,6 +10,7 @@ from locations import floor_y
 from props import PROPS
 from location_check import SETUP as PLACE_SETUP, APPLY_MODE
 from timeline import SHOTS, END, frame
+import anim
 
 SETUP = """
 assert(workspace:FindFirstChild("ITT_Models"), "Khong thay workspace.ITT_Models: mo town_t11.rbxl")
@@ -91,14 +92,124 @@ end
 return "walkers ok"
 """
 
+ANIM_JOINTS = """
+local m = workspace.ITT_Rig["%s"]
+local CF, rad = CFrame.new, math.rad
+local function E(x, y, z) return CFrame.fromEulerAnglesYXZ(rad(x), rad(y), rad(z)) end
+local R = CF(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0)
+local function Q(s) return CF(0, 0, 0, 0, 0, s, 0, 1, 0, -s, 0, 0) end
+%s
+return "ok"
+"""
+
+def _anim_data():
+    """Doc anim_keys.json qua cache cua anim.py; khong co file thi tra None."""
+    if not anim.DEFAULT_PATH.is_file():
+        return None
+    return anim._load(anim.DEFAULT_PATH)
+
+def _anim_length(data, kind):
+    info = data[kind]
+    if "length" in info:
+        return float(info["length"])
+    return max((float(k["time"]) for k in info.get("keyframes", [])), default=0.0)
+
+def _is_rest_arm(arm):
+    """True khi tay o tu the nghi (idle + tho nhe trong timeline.py)."""
+    fwd, out, elbow, twist = arm
+    return (abs(fwd) <= 3.0 and -1.0 <= out <= 11.0
+            and 1.0 <= elbow <= 16.0 and abs(twist) <= 3.0)
+
+def _walk_phase_amp(walk):
+    """Khoi phuc (phase, amp) tu [swing, kr, kl] cua timeline.py."""
+    swing, kr, kl = walk
+    sy, cx = swing / 28.0, (kr - kl) / 45.0
+    amp = min(math.hypot(sy, cx), 1.0)
+    ph = math.atan2(sy, cx) % (2 * math.pi)
+    return ph, amp
+
+def _anim_walk_luau(name, data, ph, amp, kr, kl, lean=0.0, drop=0.0, arms=("right", "left")):
+    length = _anim_length(data, "walk")
+    t_anim = (ph / (2 * math.pi)) % 1.0 * length
+    pose = anim.sample("walk", t_anim, data=data)
+    if not pose:
+        return None
+    lines = []
+    if "RootJoint" in pose:
+        rx, ry, rz = (a * amp for a in pose["RootJoint"])
+        lines.append("m.HumanoidRootPart.RootJoint.C0 = CF(0, %.4f, 0) * E(%.4f, 0, 0) "
+                     "* CF(0, 1, 0) * R * E(%.4f, %.4f, %.4f)" % (drop - 1.0, lean, rx, ry, rz))
+    for s, side, knee in ((1, "Right", kr), (-1, "Left", kl)):
+        hip = side + " Hip"
+        if hip in pose:
+            rx, ry, rz = (a * amp for a in pose[hip])
+            lines.append('m.Torso["%s"].C0 = CF(%d, -1, 0) * Q(%d) * E(%.4f, %.4f, %.4f)'
+                         % (hip, s, s, rx, ry, rz))
+        lines.append('m["%s Leg"]["%s Knee"].C0 = CF(0, -0.5, 0) * E(%.4f, 0, 0)'
+                     % (side, side, -knee))
+        if side.lower() in arms:
+            sh = side + " Shoulder"
+            if sh in pose:
+                rx, ry, rz = (a * amp for a in pose[sh])
+                lines.append('m.Torso["%s"].C0 = CF(%d, 0.5, 0) * Q(%d) * E(%.4f, %.4f, %.4f)'
+                             % (sh, s, s, rx, ry, rz))
+            lines.append('m["%s Arm"]["%s Elbow"].C0 = CF(0, -0.5, 0) * E(15, 0, 0)'
+                         % (side, side))
+    return ANIM_JOINTS % (name, "\n".join(lines)) if lines else None
+
+def _anim_idle_luau(name, key, c, t, data):
+    offset = 0.0 if key == "hero" else 2.1
+    pose = anim.sample("idle", t + offset, data=data)
+    if not pose:
+        return None
+    lines = []
+    standing = abs(c["thigh"]) < 1e-2 and abs(c["knee"]) < 1e-2
+    if standing and "RootJoint" in pose:
+        rx, ry, rz = pose["RootJoint"]
+        lines.append("m.HumanoidRootPart.RootJoint.C0 = CF(0, %.4f, 0) * E(%.4f, 0, 0) "
+                     "* CF(0, 1, 0) * R * E(%.4f, %.4f, %.4f)"
+                     % (c["drop"] - 1.0, c["lean"], rx, ry, rz))
+    for s, side in ((1, "Right"), (-1, "Left")):
+        if standing:
+            hip = side + " Hip"
+            if hip in pose:
+                rx, ry, rz = pose[hip]
+                lines.append('m.Torso["%s"].C0 = CF(%d, -1, 0) * Q(%d) * E(%.4f, %.4f, %.4f)'
+                             % (hip, s, s, rx, ry, rz))
+        if _is_rest_arm(c[side.lower()]):
+            sh = side + " Shoulder"
+            if sh in pose:
+                rx, ry, rz = pose[sh]
+                lines.append('m.Torso["%s"].C0 = CF(%d, 0.5, 0) * Q(%d) * E(%.4f, %.4f, %.4f)'
+                             % (sh, s, s, rx, ry, rz))
+    return ANIM_JOINTS % (name, "\n".join(lines)) if lines else None
+
+def _apply_actor_anim(s, name, key, c, t, data):
+    """Ap dung keyframe walk/idle khi co anim_keys.json; khong co thi giu cach cu."""
+    if c.get("walk"):
+        code = None
+        if data and "walk" in data:
+            ph, amp = _walk_phase_amp(c["walk"])
+            arms = tuple(side for side in ("right", "left") if _is_rest_arm(c[side]))
+            code = _anim_walk_luau(name, data, ph, amp, c["walk"][1], c["walk"][2],
+                                   lean=c["lean"], drop=c["drop"], arms=arms)
+        s.luau(code if code is not None else WALK % (name, *c["walk"]))
+    elif data and "idle" in data:
+        code = _anim_idle_luau(name, key, c, t, data)
+        if code is not None:
+            s.luau(code)
+
 def walkers(s, f):
     """Nguoi di duong: (x, z luc dau, toc do stud/giay theo +Z)."""
+    data = _anim_data()
     for name, x, z0, v in (("Walker1", 463, -52, 1.3), ("Walker2", 469, -34, -1.0)):
         z = (z0 + v * f["t"] + 60) % 120 - 60  # di het pho thi quay vong
         if not f["walkers"]:
             x, z = 200, 200
         ph = 2 * math.pi * abs(v) * f["t"] / 3.8
-        s.luau(WALK % (name, 28 * math.sin(ph), 45 * max(0, math.cos(ph)), 45 * max(0, -math.cos(ph))))
+        kr, kl = 45 * max(0, math.cos(ph)), 45 * max(0, -math.cos(ph))
+        code = _anim_walk_luau(name, data, ph, 1.0, kr, kl) if data and "walk" in data else None
+        s.luau(code if code is not None else WALK % (name, 28 * math.sin(ph), kr, kl))
         s.luau("workspace.ITT_Rig.%s.HumanoidRootPart.CFrame = CFrame.new(%.3f, %.3f, %.3f) "
                "* CFrame.Angles(0, math.rad(%d), 0) return \"ok\""
                % (name, x, floor_y(x, z) + 3, z, 180 if v > 0 else 0))
@@ -177,6 +288,7 @@ def setup(s):
     s.luau(WALKERS)
 
 def apply(s, f):
+    data = _anim_data()
     s.luau(APPLY_MODE % ("night" if f["light"] == "night" else "day"))
     if f["light"] == "night":
         s.luau(NIGHT_TUNE)
@@ -184,14 +296,12 @@ def apply(s, f):
         c = f[key]
         s.luau(POSE % (name, c["lean"], c["drop"], c["thigh"], c["knee"], *c["head"][:2],
                        *c["right"], *c["left"], c["face"]))
-        if c.get("walk"):
-            s.luau(WALK % (name, *c["walk"]))
+        _apply_actor_anim(s, name, key, c, f["t"], data)
     if "double" in f:
         c = f["double"]
         s.luau(POSE % ("Double", c["lean"], c["drop"], c["thigh"], c["knee"], *c["head"][:2],
                        *c["right"], *c["left"], c["face"]))
-        if c.get("walk"):
-            s.luau(WALK % ("Double", *c["walk"]))
+        _apply_actor_anim(s, "Double", "double", c, f["t"], data)
         x, z, yaw = c["at"]
         s.luau("workspace.ITT_Rig.Double.HumanoidRootPart.CFrame = "
                "CFrame.new(%.3f, %.3f, %.3f) * CFrame.Angles(0, math.rad(%.3f), 0) return \"ok\""
