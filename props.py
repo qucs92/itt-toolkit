@@ -23,14 +23,14 @@ local function link(cf, i)
     end
 end
 if has("vali") then
-    local c = foot(rig.Hero) * CFrame.new(-2, 0, -0.6)
+    local c = foot(rig.Hero) * CFrame.new(-2, 0, -0.8)
     part(V(1.3, 1.8, 0.7), c * CFrame.new(0, 1.15, 0), rgb(40, 120, 110))
     part(V(1.34, 0.18, 0.74), c * CFrame.new(0, 1.15, 0), rgb(25, 70, 65))
     for _, x in ipairs({-0.35, 0.35}) do
-        part(V(0.12, 0.9, 0.12), c * CFrame.new(x, 2.45, 0), metal, Enum.Material.Metal)
+        part(V(0.12, 0.5, 0.12), c * CFrame.new(x, 2.25, 0), metal, Enum.Material.Metal)
         part(V(0.25, 0.25, 0.25), c * CFrame.new(x, 0.13, 0), rgb(20, 20, 20))
     end
-    part(V(0.85, 0.18, 0.18), c * CFrame.new(0, 2.95, 0), rgb(20, 20, 20))
+    part(V(0.85, 0.18, 0.18), c * CFrame.new(0, 2.5, 0), rgb(20, 20, 20))
 end
 if has("key") then
     local gold = rgb(255, 205, 60)

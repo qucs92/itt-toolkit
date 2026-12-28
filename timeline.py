@@ -120,9 +120,7 @@ def alive(v, who, t):
 
 def moving(c, step):
     if step:
-        amp, ph = step
-        c["drop"] -= 0.15 * amp * abs(math.sin(ph))
-        c["lean"] -= 5 * amp
+        c["lean"] -= 4 * step
     return c
 
 def vector(key):
@@ -179,11 +177,8 @@ def frame(t):
             place_[m["who"]] = mix(m["from"], m["to"], k)
             total = math.dist(m["from"][:2], m["to"][:2])
             done = total * k
-            amp = smooth(min(done, total - done) / 0.6)
-            ph = 2 * math.pi * done / 3.8
-            step[m["who"]] = (amp, ph)
-            walk[m["who"]] = [28 * amp * math.sin(ph), 45 * amp * max(0, math.cos(ph)),
-                              45 * amp * max(0, -math.cos(ph))]
+            step[m["who"]] = smooth(min(done, total - done) / 0.6)
+            walk[m["who"]] = [done, total]
     if "angle" in shot:
         dist, off, height, look = ANGLES[shot["angle"]]
         x, z, yaw = place_[shot["who"]]

@@ -66,7 +66,8 @@ if LIMIT:
         "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "thu.mp4"], check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "thu.mp4",
         "-vf", "fps=1,scale=270:480,tile=6x4", "-frames:v", "1", "thu.jpg"], check=True)
-    raise SystemExit("XONG: thu.mp4 va thu.jpg")
+    print("XONG: thu.mp4 va thu.jpg")
+    sys.exit(0)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", str(out / "f%04d.jpg"),
     "-vf", "crop=trunc(ih*9/16):ih,scale=1080:1920:flags=lanczos",
     "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(project.clip)], check=True)

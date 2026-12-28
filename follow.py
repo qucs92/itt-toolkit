@@ -57,8 +57,8 @@ def apply_follow(data, table):
                 data["moves"] = [m for m in data["moves"]
                                  if not (m["at"] == shot["at"] and m["who"] == "hero")]
         if number in ("40", "41", "45"):  # ao vang mot minh: may nham vao anh ta
-            first = ([460.5, 6, -3], [455.5, 4.4, -8])
-            second = ([459, 5.8, -5], [455.5, 4.6, -8])
+            first = ([464, 6.8, 0.5], [455.5, 4, -8])
+            second = ([462, 6.4, -1.5], [455.5, 4.2, -8])
         if number in KEEP:
             first = tuple(shot["cam"])
         shots.append(dict(base, **drift(*first, 1)))

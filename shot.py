@@ -11,6 +11,7 @@ from props import PROPS
 from location_check import SETUP as PLACE_SETUP, APPLY_MODE
 from timeline import SHOTS, END, frame
 import anim
+import walk
 
 SETUP = """
 assert(workspace:FindFirstChild("ITT_Models"), "Khong thay workspace.ITT_Models: mo town_t11.rbxl")
@@ -187,13 +188,8 @@ def _anim_idle_luau(name, key, c, t, data):
 def _apply_actor_anim(s, name, key, c, t, data):
     """Ap dung keyframe walk/idle khi co anim_keys.json; khong co thi giu cach cu."""
     if c.get("walk"):
-        code = None
-        if data and "walk" in data:
-            ph, amp = _walk_phase_amp(c["walk"])
-            arms = tuple(side for side in ("right", "left") if _is_rest_arm(c[side]))
-            code = _anim_walk_luau(name, data, ph, amp, c["walk"][1], c["walk"][2],
-                                   lean=c["lean"], drop=c["drop"], arms=arms)
-        s.luau(code if code is not None else WALK % (name, *c["walk"]))
+        s.luau(walk.luau(name, c["walk"], c["lean"], c["drop"],
+                         _is_rest_arm(c["right"]), _is_rest_arm(c["left"])))
     elif data and "idle" in data:
         code = _anim_idle_luau(name, key, c, t, data)
         if code is not None:
@@ -206,10 +202,7 @@ def walkers(s, f):
         z = (z0 + v * f["t"] + 60) % 120 - 60  # di het pho thi quay vong
         if not f["walkers"]:
             x, z = 200, 200
-        ph = 2 * math.pi * abs(v) * f["t"] / 3.8
-        kr, kl = 45 * max(0, math.cos(ph)), 45 * max(0, -math.cos(ph))
-        code = _anim_walk_luau(name, data, ph, 1.0, kr, kl) if data and "walk" in data else None
-        s.luau(code if code is not None else WALK % (name, 28 * math.sin(ph), kr, kl))
+        s.luau(walk.luau(name, [abs(v) * f["t"], None], 0, 0, True, True))
         s.luau("workspace.ITT_Rig.%s.HumanoidRootPart.CFrame = CFrame.new(%.3f, %.3f, %.3f) "
                "* CFrame.Angles(0, math.rad(%d), 0) return \"ok\""
                % (name, x, floor_y(x, z) + 3, z, 180 if v > 0 else 0))
@@ -249,10 +242,8 @@ if workspace.ITT_Set:GetAttribute("HideKey") ~= key then
             local axis = s.X == dims[3] and cf.RightVector or s.Y == dims[3] and cf.UpVector or cf.LookVector
             if dims[2] <= 1.8 and dims[3] >= 4 and math.abs(axis.Y) > 0.9 then
                 local found = false
-                for _, a in ipairs(cams) do
-                    for _, b in ipairs(targets) do
-                        found = found or hits(p, a, b)
-                    end
+                for i, a in ipairs(cams) do
+                    found = found or hits(p, a, targets[i])
                 end
                 if found then
                     p:SetAttribute("ITT_Old", p.Transparency)
@@ -268,17 +259,33 @@ end
 return "ok"
 """
 
+def porch_view(shot):
+    return bool(shot.get("glide")) and shot["cam"][1][2] < 0 and shot["friend"][0] < 457
+
+def sight(shot):
+    """Cac cap (diem may, diem tren nguoi) cua mot canh."""
+    cams = [[a + (b - a) * i / 4 for a, b in zip(shot["cam"][0], shot["to"][0])] for i in range(5)]
+    targets = []
+    for who in ("hero", "friend"):
+        x, z = shot[who][:2]
+        targets += [[x, floor_y(x, z) + h, z] for h in (2, 3.5, 4.8)]
+    return [(a, b) for a in cams for b in targets]
+
 def hide(s, f):
     shot = SHOTS[f["shot"]]
-    cams, targets = [], []
-    if shot.get("glide"):
-        for i in range(5):
-            cams.append([a + (b - a) * i / 4 for a, b in zip(shot["cam"][0], shot["to"][0])])
-        for who in ("hero", "friend"):
-            x, z = shot[who][:2]
-            targets += [[x, floor_y(x, z) + h, z] for h in (2, 3.5, 4.8)]
+    key, pairs = str(f["shot"]), []
+    if porch_view(shot):  # moi canh hien an cung mot bo cot, khong luc co luc khong
+        key = "porch"
+        for other in filter(porch_view, SHOTS):
+            pairs += sight(other)
+            x, z = other["friend"][:2]  # cot dung sat nguoi: bo luon de khong xuyen
+            for dx, dz in ((0, 0), (1.3, 0), (-1.3, 0), (0, 1.3), (0, -1.3)):
+                pairs.append(([x + dx, floor_y(x, z) + 5, z + dz], [x + dx, floor_y(x, z) + 1, z + dz]))
+        pairs = list({str(p): p for p in pairs}.values())
+    elif shot.get("glide"):
+        pairs = sight(shot)
     vec = lambda points: ", ".join("Vector3.new(%.3f, %.3f, %.3f)" % tuple(p) for p in points)
-    s.luau(HIDE % (f["shot"], vec(cams), vec(targets)))
+    s.luau(HIDE % (key, vec([a for a, _ in pairs]), vec([b for _, b in pairs])))
 
 def setup(s):
     """Dung nhan vat va anh sang tren dia diem co san."""
@@ -297,6 +304,8 @@ def apply(s, f):
         s.luau(POSE % (name, c["lean"], c["drop"], c["thigh"], c["knee"], *c["head"][:2],
                        *c["right"], *c["left"], c["face"]))
         _apply_actor_anim(s, name, key, c, f["t"], data)
+    if "vali" in f["props"] and _is_rest_arm(f["hero"]["left"]):
+        s.luau(walk.hold("Hero"))
     if "double" in f:
         c = f["double"]
         s.luau(POSE % ("Double", c["lean"], c["drop"], c["thigh"], c["knee"], *c["head"][:2],
