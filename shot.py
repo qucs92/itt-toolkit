@@ -119,7 +119,7 @@ if workspace.ITT_Set:GetAttribute("HideKey") ~= key then
         local d = p.CFrame:PointToObjectSpace(b) - o
         local lo, hi = 0, 0.95
         for _, k in ipairs({"X", "Y", "Z"}) do
-            local h = p.Size[k] / 2 + 0.4
+            local h = p.Size[k] / 2 + 0.9
             if math.abs(d[k]) < 1e-6 then
                 if math.abs(o[k]) > h then return false end
             else

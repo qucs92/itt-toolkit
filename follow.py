@@ -1,9 +1,9 @@
 # follow.py: cau 8-46, may troi, moi cau cat lam 2 canh
 # moi may: (vi tri may, diem nhin)
-FACE = ([447.6, 6.2, 9.8], [446.6, 4.8, 5])
+FACE = ([448.4, 5.8, 7.6], [446, 4.7, 5])
 OUT = ([439.5, 6.4, 2.2], [455, 5.2, 5.5])
-PORCH = (([466, 7, -1], [452.5, 4.4, -9.5]), ([461.5, 6.2, -4.5], [455.2, 4.6, -8.5]),
-         ([465, 7.2, -17], [452.5, 4.4, -9.5]))
+PORCH = (([466, 7, -1], [456, 4.4, -9]), ([456.5, 6.4, 0.5], [459.8, 4.2, -8]),
+         ([465, 8.5, 5], [457.5, 4.4, -9]))
 STREET = (([469, 7.5, -3], [473, 4, 11]), ([472, 5.8, 2], [474, 4.4, 10]), ([484, 7, 2], [473, 4, 11]))
 FRONT = (([484, 6.8, 6.5], [474, 4, 6.5]), ([476.2, 6, 9], [474, 4.5, 3]))
 BEHIND = (([469, 6.8, 2], [475.5, 4.2, 13]), ([471.5, 6, 6], [477, 4.5, 15]))
@@ -50,6 +50,12 @@ def apply_follow(data, table):
             base["walkers"] = True
         if place == "phố" and number == "11":
             base["friend"] = [470, 13, -58]
+        if place == "hiên nhà":
+            base["friend"] = [455.5, -8, -125]
+            if number not in ("40", "41", "45"):
+                base["hero"] = [461, -8, 125]
+                data["moves"] = [m for m in data["moves"]
+                                 if not (m["at"] == shot["at"] and m["who"] == "hero")]
         if number in KEEP:
             first = tuple(shot["cam"])
         shots.append(dict(base, **drift(*first, 1)))
