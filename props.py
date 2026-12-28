@@ -49,6 +49,16 @@ if has("key") then
     part(V(0.18, 0.12, 0.9), c * CFrame.new(0, 0.1, 0.8), gold, Enum.Material.Neon)
     part(V(0.35, 0.12, 0.18), c * CFrame.new(0.2, 0.1, 1.15), gold, Enum.Material.Neon)
 end
+if has("hook") then
+    local c = CFrame.new(474, 0.82, 7.65)
+    for i = 0, 11 do
+        local a = math.rad(i * 30)
+        link(c * CFrame.new(math.cos(a) * 0.95, 0, math.sin(a) * 0.95) * CFrame.Angles(0, -a - math.pi / 2, 0), i)
+    end
+    for i = 1, 10 do
+        link(c * CFrame.new(0.95 + i * 0.32, -0.02, -i * 0.14) * CFrame.Angles(0, math.rad(-24), 0), i)
+    end
+end
 if has("chain") then
     local c = foot(rig.Hero) * CFrame.new(-0.5, 0.35, 0)
     for i = 0, 11 do
