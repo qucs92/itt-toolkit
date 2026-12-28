@@ -108,9 +108,13 @@ print("Đã tạo:", project.subtitles)
 if args.ass_only:
     sys.exit(0)
 
+mix = Path("audio/mix_denpho.wav")
+output_audio = mix if mix.is_file() else project.voice
+print("Nguồn tiếng video:", output_audio)
+
 preprocess = "acompressor=threshold=0.03:ratio=3:attack=2:release=100,"
 measurement = subprocess.run(
-    ["ffmpeg", "-hide_banner", "-nostats", "-i", str(project.voice),
+    ["ffmpeg", "-hide_banner", "-nostats", "-i", str(output_audio),
      "-af", preprocess + "loudnorm=I=-14:TP=-1.8:LRA=11:print_format=json", "-f", "null", "-"],
     capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
 match = re.search(r'\{\s*"input_i".*?\}', measurement.stderr, re.S)
@@ -129,7 +133,7 @@ normalization = (
 )
 
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", str(project.clip),
-    "-i", str(project.voice), "-map", "0:v", "-map", "1:a",
+    "-i", str(output_audio), "-map", "0:v", "-map", "1:a",
     "-vf", f"scale=1080:1920,ass={project.subtitles.as_posix()}",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-af", normalization, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
     "-t", str(duration), str(project.final)], check=True)
