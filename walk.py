@@ -28,10 +28,10 @@ def pose(done, total=None):
         out["legs"].append((math.degrees(thigh), math.degrees(knee)))
         out["feet"].append((f, up))
     for f, _ in out["feet"]:  # tay danh nguoc voi chan cung ben
-        swing = -36 * f / REACH
+        swing = -20 * f / REACH
         out["arms"].append((swing, 12 + 0.6 * max(swing, 0)))
-    out["twist"] = -7 * amp * math.cos(2 * math.pi * p)
-    out["roll"] = 3 * amp * math.sin(2 * math.pi * p)
+    out["twist"] = -3 * amp * math.cos(2 * math.pi * p)
+    out["roll"] = 1.5 * amp * math.sin(2 * math.pi * p)
     return out
 
 HEAD = """
@@ -65,7 +65,7 @@ local torso = m.Torso
 local P = Vector3.new(-1.5, 0.5, 0)
 local root = m.HumanoidRootPart
 local t = root.CFrame * root.RootJoint.C0 * root.RootJoint.C1:Inverse()
-local v = t:PointToObjectSpace(root.CFrame:PointToWorldSpace(Vector3.new(-1.55, -0.5, 0.95))) - P
+local v = t:PointToObjectSpace(root.CFrame:PointToWorldSpace(Vector3.new(-1.85, -0.5, -0.8))) - P
 local e = math.acos(math.clamp((v.Magnitude ^ 2 - 1.25), -1, 1))
 local h = Vector3.new(0, -0.5 - math.cos(e), -math.sin(e))
 local axis = h.Unit:Cross(v.Unit)

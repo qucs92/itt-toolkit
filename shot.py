@@ -285,7 +285,7 @@ def hide(s, f):
     elif shot.get("glide"):
         pairs = sight(shot)
     vec = lambda points: ", ".join("Vector3.new(%.3f, %.3f, %.3f)" % tuple(p) for p in points)
-    s.luau(HIDE % (key, vec([a for a, _ in pairs]), vec([b for _, b in pairs])))
+    s.luau(HIDE % ("none", "", ""))  # giu du cot nha
 
 def setup(s):
     """Dung nhan vat va anh sang tren dia diem co san."""

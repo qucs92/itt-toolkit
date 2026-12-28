@@ -120,7 +120,7 @@ def alive(v, who, t):
 
 def moving(c, step):
     if step:
-        c["lean"] -= 7 * step
+        c["lean"] -= 4 * step
     return c
 
 def vector(key):

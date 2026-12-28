@@ -9,7 +9,7 @@ HOOK_SHOTS = (
 )
 # cau 2..7: (may dau, nhin dau, may cuoi, nhin cuoi, vi tri hero, vi tri ao vang)
 SHOTS = (
-    ([473, 4.6, -17], [463, 3.4, -15.5], [471, 4.6, -8.5], [461, 3.4, -8.5], [461, -8, 164], F),
+    ([464, 5.6, -12.3], [463.3, 5.3, -16.4], [461.7, 5.6, -3.3], [461, 5.3, -8], [461, -8, 164], F),
     ([470, 8.5, 3], [458.5, 4, -8], [466.5, 7.5, 1], [458, 4.2, -8], H, F),
     ([456.5, 8.5, 4], [461, 5.5, -30], [458, 8, 2.5], [461, 5.5, -30], H, [455.5, -8, -20]),
     ([455.5, 6.5, 1.5], [459.8, 4.2, -8], [456.5, 6.2, 0], [459.8, 4.2, -8], H, F),
@@ -39,7 +39,7 @@ def apply_opening(data):
         _shot(dict(data["shots"][0], at=HOOK_AT), *HOOK_SHOTS[1], walkers=False, props="key hook"),
     ]
     for base, spec in zip(data["shots"][1:7], SHOTS):
-        head.append(_shot(base, *spec, walkers=spec[0] != [473, 4.6, -17], props="vali"))
+        head.append(_shot(base, *spec, walkers=spec[0][0] != 464, props="" if spec[0][0] == 464 else "vali"))
     data["shots"] = head + data["shots"][7:]
     mine = [{"at": anchors[i], "who": who, "dur": dur, "from": a, "to": b}
             for i, who, dur, a, b in MOVES]
