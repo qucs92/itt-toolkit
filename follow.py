@@ -1,8 +1,8 @@
 # follow.py: cau 8-46, may troi, moi cau cat lam 2 canh
 # moi may: (vi tri may, diem nhin)
-FACE = ([448.4, 5.8, 7.6], [446, 4.7, 5])
+FACE = ([448.8, 5.9, 9], [446, 5.2, 5])
 OUT = ([439.5, 6.4, 2.2], [455, 5.2, 5.5])
-PORCH = (([466, 7, -1], [456, 4.4, -9]), ([456.5, 6.4, 0.5], [459.8, 4.2, -8]),
+PORCH = (([466, 7, -1], [456, 4.4, -9]), ([461.5, 6.5, 2.5], [458.3, 4.2, -8]),
          ([465, 8.5, 5], [457.5, 4.4, -9]))
 STREET = (([469, 7.5, -3], [473, 4, 11]), ([472, 5.8, 2], [474, 4.4, 10]), ([484, 7, 2], [473, 4, 11]))
 FRONT = (([484, 6.8, 6.5], [474, 4, 6.5]), ([476.2, 6, 9], [474, 4.5, 3]))
@@ -56,6 +56,9 @@ def apply_follow(data, table):
                 base["hero"] = [461, -8, 125]
                 data["moves"] = [m for m in data["moves"]
                                  if not (m["at"] == shot["at"] and m["who"] == "hero")]
+        if number in ("40", "41", "45"):  # ao vang mot minh: may nham vao anh ta
+            first = ([460.5, 6, -3], [455.5, 4.4, -8])
+            second = ([459, 5.8, -5], [455.5, 4.6, -8])
         if number in KEEP:
             first = tuple(shot["cam"])
         shots.append(dict(base, **drift(*first, 1)))
