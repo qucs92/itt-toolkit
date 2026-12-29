@@ -37,7 +37,7 @@ if has("key") then
     local c = CFrame.new(474, 0.85, 7.2)
     local spot = part(V(0.05, 3.2, 3.2), c * CFrame.new(0, -0.1, 0) * CFrame.Angles(0, 0, math.rad(90)),
         rgb(255, 230, 150), Enum.Material.Neon)
-    spot.Shape = Enum.PartType.Cylinder spot.Transparency = has("hook") and 1 or 0.7
+    spot.Shape = Enum.PartType.Cylinder spot.Transparency = 1
     if has("keyhand") and age > 0.8 then
         c = rig.Hero["Right Forearm"].CFrame * CFrame.new(0, -0.7, 0)
     end
