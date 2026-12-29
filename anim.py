@@ -3,6 +3,29 @@
 import json, math
 from pathlib import Path
 
+# Spring easing adapted from bounce/core/ease.py (keyed, soft preset):
+# https://github.com/CocajolaOffical/town-story-engine
+# MIT License
+# Copyright (c) 2026 Town Story Engine contributors
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
 DEFAULT_PATH = Path(__file__).resolve().parent / "anim_keys.json"
 
 # Map ten Pose R6 (Part1 trong KeyframeSequence) -> ten Motor6D trong rig.py.
@@ -104,10 +127,29 @@ def _slerp(q0, q1, u):
     return (s0 * w0 + s1 * w1, s0 * x0 + s1 * x1, s0 * y0 + s1 * y1, s0 * z0 + s1 * z1)
 
 
-def _ease_alpha(u, style, direction):
+def _spring_alpha(u):
+    """Lò xo nhẹ theo các điểm vượt đích và hồi về, với vận tốc 0 ở mỗi điểm."""
+    if u <= 0.0:
+        return 0.0
+    if u >= 1.0:
+        return 1.0
+    # Giảm biên độ so với preset soft để hạn chế rung đầu và khớp.
+    points = ((0.0, 0.0), (0.20, -0.03), (0.60, 1.05),
+              (0.80, 0.985), (1.0, 1.0))
+    for (a, va), (b, vb) in zip(points, points[1:]):
+        if u <= b:
+            phase = (u - a) / (b - a)
+            blend = 0.5 - 0.5 * math.cos(math.pi * phase)
+            return va + (vb - va) * blend
+    return 1.0
+
+
+def _ease_alpha(u, style, direction, spring=False):
     u = max(0.0, min(1.0, u))
     if style == "Constant":
         return 0.0 if u < 1.0 else 1.0
+    if spring:
+        return _spring_alpha(u)
     if style in ("Cubic", "CubicV2"):
         if direction == "In":
             # Trong Roblox PoseEasingDirection, In la dao nguoc (cham dan ve cuoi)
@@ -150,7 +192,7 @@ def _track(anim, part_name):
     return items
 
 
-def _interp_track(track, t, length, loop):
+def _interp_track(track, t, length, loop, spring=False):
     if len(track) == 1:
         return track[0][1]
     if loop and length > 0.0:
@@ -160,13 +202,13 @@ def _interp_track(track, t, length, loop):
             t1, q1, _, _ = track[0]
             span = (t1 + length) - t0
             u = (tt + length - t0) / span if span > 1e-9 else 0.0
-            return _slerp(q0, q1, _ease_alpha(u, style, direction))
+            return _slerp(q0, q1, _ease_alpha(u, style, direction, spring))
         if tt >= track[-1][0]:
             t0, q0, style, direction = track[-1]
             t1, q1, _, _ = track[0]
             span = (t1 + length) - t0
             u = (tt - t0) / span if span > 1e-9 else 0.0
-            return _slerp(q0, q1, _ease_alpha(u, style, direction))
+            return _slerp(q0, q1, _ease_alpha(u, style, direction, spring))
     else:
         if t <= track[0][0]:
             return track[0][1]
@@ -177,15 +219,16 @@ def _interp_track(track, t, length, loop):
         if t0 <= tt <= t1:
             span = t1 - t0
             u = (tt - t0) / span if span > 1e-9 else 0.0
-            return _slerp(q0, q1, _ease_alpha(u, style, direction))
+            return _slerp(q0, q1, _ease_alpha(u, style, direction, spring))
     return track[-1][1]
 
 
-def sample(kind, t, *, data=None, path=DEFAULT_PATH):
+def sample(kind, t, *, data=None, path=DEFAULT_PATH, spring=False):
     """Ham thuan: noi suy goc Euler YXZ (do) tung khop theo ten Motor6D trong rig.py.
 
     Tra ve dict: {"RootJoint": (rx, ry, rz), "Neck": (...), "Right Shoulder": (...), ...}
     Chi gom cac khop co keyframe (weight > 0) trong animation `kind`.
+    Dat spring=True de bat easing lo xo. Mac dinh dung easing cua Roblox.
     """
     source = data if data is not None else _load(path)
     anim = source[kind]
@@ -197,6 +240,6 @@ def sample(kind, t, *, data=None, path=DEFAULT_PATH):
         track = _track(anim, part_name)
         if not track:
             continue
-        q = _interp_track(track, float(t), length, loop)
+        q = _interp_track(track, float(t), length, loop, spring)
         out[joint_name] = _quat_to_euler_yxz(q)
     return out
