@@ -1,4 +1,4 @@
-import argparse, difflib, json, math, os, re, subprocess, sys, unicodedata
+import argparse, difflib, json, math, os, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 from project import select_cli
 
@@ -87,10 +87,43 @@ def ts(t):
     cs = int(round(t * 100))
     return f"{cs//360000}:{cs//6000%60:02d}:{cs//100%60:02d}.{cs%100:02d}"
 
+def pick_font():
+    """Chon font Roboto (ket hop Bold=-1) neu may co Roboto Bold, khong thi Arial."""
+    candidates = []
+    if os.name == "nt":
+        import winreg
+        for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+            try:
+                with winreg.OpenKey(hive, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts") as key:
+                    count = winreg.QueryInfoKey(key)[1]
+                    for i in range(count):
+                        name, data, _ = winreg.EnumValue(key, i)
+                        candidates.append(f"{name} {data}")
+            except OSError:
+                pass
+        for folder in (Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts",
+                       Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft/Windows/Fonts"):
+            if folder.is_dir():
+                candidates.extend(p.name for p in folder.iterdir() if p.is_file())
+    elif shutil.which("fc-list"):
+        out = subprocess.run(["fc-list", ":family=Roboto:style=Bold"],
+                             capture_output=True, text=True, check=False).stdout
+        if out.strip():
+            return "Roboto"
+    for item in candidates:
+        low = item.lower()
+        if "roboto" in low and ("bold" in low or "robotobold" in low or "roboto-bold" in low):
+            if "italic" not in low and "condensed" not in low:
+                return "Roboto"
+    return "Arial"
+
+font_name = pick_font()
+print("Font phụ đề:", font_name)
+
 lines = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "",
     "[V4+ Styles]",
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-    "Style: Sub,Arial,80,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,60,60,420,1", "",
+    f"Style: Sub,{font_name},80,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,60,60,420,1", "",
     "[Events]", "Format: Layer, Start, End, Style, Text"]
 
 for c, ch in enumerate(chunks):
