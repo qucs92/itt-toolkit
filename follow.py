@@ -1,5 +1,6 @@
 # follow.py: cau 8-46, may troi, moi cau cat lam 2 canh
 # moi may: (vi tri may, diem nhin)
+import math
 FACE = ([448.8, 5.9, 9], [446, 5.2, 5])
 OUT = ([439.5, 6.4, 2.2], [455, 5.2, 5.5])
 PORCH = (([466, 7, -1], [456, 4.4, -9]), ([461.5, 6.5, 2.5], [458.3, 4.2, -8]),
@@ -62,6 +63,12 @@ def apply_follow(data, table):
         if number in KEEP:
             first = tuple(shot["cam"])
         shots.append(dict(base, **drift(*first, 1)))
-        shots.append(dict(base, at=" ".join(words[len(words) // 2:][:4]), **drift(*second, -1)))
+        second_shot = dict(base, at=" ".join(words[len(words) // 2:][:4]), **drift(*second, -1))
+        if number == "32":
+            # Shot 58: quay vai chỉ về cột đèn trên phố, tránh tay xuyên hero.
+            x, z, _ = second_shot["friend"]
+            yaw = math.degrees(math.atan2(-(474 - x), -(10 - z)))
+            second_shot["friend"] = [x, z, round(yaw, 2)]
+        shots.append(second_shot)
     data["shots"] = shots
     return data
