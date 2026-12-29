@@ -53,7 +53,7 @@ CUES = [
     (46, "Đèn phố", "den", 0.35),
 ]
 
-MUSIC_VOL = 0.12  # ~ -18.4 dB, nhỏ hơn giọng rõ rệt
+MUSIC_VOL = 0.10  # ~ -18.4 dB, nhỏ hơn giọng rõ rệt
 MUSIC_FADE_IN = 1.0
 MUSIC_FADE_OUT = 2.5
 
@@ -183,9 +183,11 @@ def build_ffmpeg_cmd(voice_path, out_path, duration, music_file, placed_sfx, mus
     for t, path, vol, _name, _num in placed_sfx:
         ms = max(0, int(round(t * 1000)))
         inputs += ["-i", str(path)]
+        fade = min(0.9, probe_duration(path) * 0.45)  # tat dan, khong cat ngang
         filters.append(
             f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-            f"volume={vol:.4f},adelay={ms}|{ms}[s{idx}]"
+            f"areverse,afade=t=in:d={fade:.3f},areverse,"
+            f"volume={vol * 0.55:.4f},adelay={ms}|{ms}[s{idx}]"
         )
         mix_labels.append(f"[s{idx}]")
         idx += 1
@@ -194,9 +196,14 @@ def build_ffmpeg_cmd(voice_path, out_path, duration, music_file, placed_sfx, mus
         filters.append("[v0]alimiter=limit=0.95:level=disabled[out]")
     else:
         n = len(mix_labels)
+        bg = "".join(mix_labels[1:])
+        join = f"amix=inputs={n - 1}:duration=longest:normalize=0," if n > 2 else ""
+        filters.append(f"{bg}{join}apad[bg]")
+        filters.append("[v0]asplit[voice][key]")  # co giong doc thi nen tu nho lai
+        filters.append("[bg][key]sidechaincompress=threshold=0.04:ratio=2.5:attack=15:release=400[duck]")
         filters.append(
-            f"{''.join(mix_labels)}amix=inputs={n}:duration=first:normalize=0,"
-            f"alimiter=limit=0.95:level=disabled[out]"
+            "[voice][duck]amix=inputs=2:duration=first:normalize=0,"
+            "alimiter=limit=0.95:level=disabled[out]"
         )
 
     cmd = [
