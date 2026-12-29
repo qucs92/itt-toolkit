@@ -1,8 +1,10 @@
 # rig.py: nhan vat co khop (kich thuoc R6) va cac dang co ban
+from faces import VECTOR_FACE_LUA
+
 FACES = """{happy = 95813650673356, neutral = 91826113295440, scared = 88597526370097,
     sad = 95684674761691, angry = 87535041486334, creepy = 77069838370219}"""
 
-BUILD = """
+BUILD = VECTOR_FACE_LUA + """
 for _, n in ipairs({"ITT_Cast", "ITT_R6", "ITT_Rig"}) do
     local o = workspace:FindFirstChild(n) if o then o:Destroy() end
 end
@@ -41,6 +43,8 @@ local function build(name, x, shirt, pants, hairId)
     joint("Neck", torso, head, R + V(0, 1, 0), R + V(0, -0.5, 0))
     local d = Instance.new("Decal") d.Name = "Face" d.Texture = tex.neutral d.Parent = head
     for mood, t in pairs(tex) do head:SetAttribute(mood, t) end
+    buildVectorFace(m, skin)
+    setVectorFace(m, "neutral")
     local res = Insert:LoadAsset(hairId)
     local hair = res:FindFirstChildWhichIsA("Accessory").Handle
     local at = hair:FindFirstChildWhichIsA("Attachment")
@@ -88,7 +92,7 @@ POSES = {
     "cheer":   ("happy", (0, 125, 10, 0), (0, 125, 10, 0), 4, 0, 0, 0, (10, 0)),
 }
 
-POSE = """
+POSE = VECTOR_FACE_LUA + """
 local m = workspace.ITT_Rig["%s"]
 local CF, rad = CFrame.new, math.rad
 local function E(x, y, z) return CFrame.fromEulerAnglesYXZ(rad(x), rad(y), rad(z)) end
@@ -107,7 +111,10 @@ for _, s in ipairs({1, -1}) do
     torso[n .. " Hip"].C0 = CF(s, -1, 0) * E(thigh - lean, 0, 0) * Q
     m[n .. " Leg"][n .. " Knee"].C0 = CF(0, -0.5, 0) * E(-knee, 0, 0)
 end
-m.Head.Face.Texture = m.Head:GetAttribute("%s")
+local mood = "%s"
+local attr = m.Head:GetAttribute(mood)
+if attr then m.Head.Face.Texture = attr end
+setVectorFace(m, mood)
 return "ok"
 """
 
