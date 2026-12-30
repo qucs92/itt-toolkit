@@ -1,0 +1,15 @@
+{
+  "script": "story/giong_doc.txt",
+  "voice": "audio/voice.wav",
+  "words": "audio/words.json",
+  "music": "audio/music.mp3",
+  "music_volume": 0.1,
+  "keywords": ["đèn", "phố"],
+  "shots": [
+    {"from": 1, "to": 3, "file": "shots/intro.mp4", "source_start": 0},
+    {"from": 5, "to": 7, "file": "shots/still.png"}
+  ],
+  "cues": [
+    {"sentence": 2, "file": "audio/door.mp3", "volume": 0.4}
+  ]
+}
