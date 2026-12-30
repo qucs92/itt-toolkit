@@ -44,38 +44,64 @@ def check_subtitles(path, length, script=None, keywords=None):
         for sentence in sentences:
             pos += len(sentence)
             boundaries.add(pos)
+    phrase = None
+    next_active = 0
     for line in lines:
         if not line.startswith("Dialogue:"):
             continue
         _, start, end, name, text = line.split(",", 4)
         a, b = seconds(start), seconds(end)
         words = re.sub(r"\{[^}]*\}", "", text).split()
-        single_sentence = len(words) == 1 and len(actual)+1 in boundaries and (
-            len(actual) == 0 or len(actual) in boundaries)
-        if name != "Sub" or not (2 <= len(words) <= 3 or single_sentence) or a < previous or b <= a or b > length + 0.1:
+        if name != "Sub" or not 1 <= len(words) <= 3 or a < previous or b <= a or b > length + 0.1:
             raise ValueError(f"Invalid subtitle: {start}–{end}")
-        red = False
+        color = "white"
+        colors = []
         for token in text.split():
-            colors = []
+            token_colors = []
             for part in re.findall(r"\{[^}]*\}|[^{}]+", token):
                 if part == r"{\c&H0000FF&}":
-                    red = True
+                    color = "red"
                 elif part == r"{\c&HFFFFFF&}":
-                    red = False
+                    color = "white"
+                elif part == r"{\c&H00FFFF&}":
+                    color = "yellow"
                 elif part.startswith("{"):
                     raise ValueError(f"Unexpected ASS tag: {part}")
                 elif part:
-                    colors.append(red)
-            plain = re.sub(r"\{[^}]*\}", "", token)
-            if plain and keywords is not None and (
-                    any(colors) != (norm(plain) in keywords) or len(set(colors)) > 1):
-                raise ValueError(f"Incorrect keyword color: {plain}")
-        if expected is not None and any(
-                len(actual) < boundary < len(actual)+len(words) for boundary in boundaries):
-            raise ValueError(f"Subtitle crosses sentence boundary: {start}")
-        actual.extend(words)
+                    token_colors.append(color)
+            if len(set(token_colors)) != 1:
+                raise ValueError(f"Invalid word color: {token}")
+            colors.append(token_colors[0])
+        if colors.count("yellow") != 1:
+            raise ValueError(f"Expected one active word: {start}")
+        active = colors.index("yellow")
+        if active == 0:
+            if phrase is not None:
+                raise ValueError(f"Incomplete phrase: {start}")
+            phrase = words
+            next_active = 0
+        if phrase != words or active != next_active:
+            raise ValueError(f"Invalid active word order: {start}")
+        if keywords is not None:
+            for i, (word, color) in enumerate(zip(words, colors)):
+                wanted = "yellow" if i == active else "red" if norm(word) in keywords else "white"
+                if color != wanted:
+                    raise ValueError(f"Incorrect word color: {word}")
+        next_active += 1
+        if next_active == len(phrase):
+            single_sentence = len(phrase) == 1 and len(actual)+1 in boundaries and (
+                len(actual) == 0 or len(actual) in boundaries)
+            if len(phrase) == 1 and not single_sentence:
+                raise ValueError(f"Unexpected single-word phrase: {start}")
+            if expected is not None and any(
+                    len(actual) < boundary < len(actual)+len(phrase) for boundary in boundaries):
+                raise ValueError(f"Subtitle crosses sentence boundary: {start}")
+            actual.extend(phrase)
+            phrase = None
+            count += 1
         previous = b
-        count += 1
+    if phrase is not None:
+        raise ValueError("Incomplete final phrase")
     if not count:
         raise ValueError("No subtitle events")
     if expected is not None and actual != expected:
@@ -144,7 +170,7 @@ def main():
             keywords = ({norm(w.strip()) for w in a.keywords.split(",") if w.strip()}
                         if a.keywords is not None else None)
             count = check_subtitles(a.ass, ref, a.script, keywords)
-            report("subtitles", True, f"{count} events")
+            report("subtitles", True, f"{count} phrases")
     except (OSError, ValueError, KeyError, subprocess.SubprocessError, ZeroDivisionError) as exc:
         report("validation", False, str(exc))
     return int(failures > 0)

@@ -108,12 +108,19 @@ def write_ass(sentences, words, path, length, keywords):
                   float(chunks[i+1][0]["start"]) if i+1 < len(chunks) else length)
         if round(end*100) <= round(start*100):
             raise ValueError("Subtitle duration is below ASS precision")
-        marked = [norm(w["word"]) in keywords for w in chunk]
-        parts = []
-        for w, red in zip(chunk, marked):
-            clean = re.sub(r"[{}\\\r\n]", "", w["word"]).strip()
-            parts.append((r"{\c&H0000FF&}" + clean + r"{\c&HFFFFFF&}") if red else clean)
-        lines.append(f"Dialogue: 0,{timestamp(start)},{timestamp(end)},Sub,{' '.join(parts)}")
+        for j, active in enumerate(chunk):
+            a = float(active["start"])
+            b = float(chunk[j+1]["start"]) if j+1 < len(chunk) else end
+            if round(b*100) <= round(a*100):
+                raise ValueError("Word duration is below ASS precision")
+            parts = []
+            for k, w in enumerate(chunk):
+                clean = re.sub(r"[{}\\\r\n]", "", w["word"]).strip()
+                color = (r"{\c&H00FFFF&}" if k == j else
+                         r"{\c&H0000FF&}" if norm(w["word"]) in keywords else
+                         r"{\c&HFFFFFF&}")
+                parts.append(color + clean + r"{\c&HFFFFFF&}")
+            lines.append(f"Dialogue: 0,{timestamp(a)},{timestamp(b)},Sub,{' '.join(parts)}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
 
 
