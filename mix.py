@@ -104,9 +104,10 @@ def mix(voice, out, music=None, music_volume=0.1, cues=None):
                            f"amix=inputs={len(backgrounds)}:duration=longest:normalize=0,apad[bg]")
         filters.append("[voice]asplit[main][key]")
         filters.append("[bg][key]sidechaincompress=threshold=0.04:ratio=2.5:attack=15:release=400[duck]")
-        filters.append("[main][duck]amix=inputs=2:duration=first:normalize=0[out]")
+        filters.append("[main][duck]amix=inputs=2:duration=first:normalize=0[mixed]")
     else:
-        filters.append("[voice]anull[out]")
+        filters.append("[voice]anull[mixed]")
+    filters.append("[mixed]alimiter=limit=0.95:level=disabled:latency=1[out]")
     cmd += ["-filter_complex", ";".join(filters), "-map", "[out]"]
     subprocess.run(cmd + ["-t", str(length), "-ar", "48000", "-ac", "2",
                           "-c:a", "pcm_s16le", str(out)], check=True)

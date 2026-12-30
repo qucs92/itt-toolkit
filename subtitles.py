@@ -1,5 +1,6 @@
 """Render Blender video or numbered stills with narration and ASS subtitles."""
 import argparse
+import difflib
 import json
 import math
 import re
@@ -46,23 +47,68 @@ def groups(words):
         i += size
 
 
-def write_ass(words, path, length, keywords):
+def script_sentences(path):
+    """Read canonical tokens, ending sentences at punctuation or line breaks."""
+    sentences = []
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        current = []
+        for word in line.split():
+            current.append(word)
+            if re.search(r'[.!?…]["”’\')\]]*$', word):
+                sentences.append(current)
+                current = []
+        if current:
+            sentences.append(current)
+    if not sentences:
+        raise ValueError("Script is empty")
+    return sentences
+
+
+def align_script(tokens, heard, length):
+    matcher = difflib.SequenceMatcher(
+        None, [norm(w) for w in tokens], [norm(w["word"]) for w in heard],
+        autojunk=False)
+    anchors = {}
+    for a, b, size in matcher.get_matching_blocks():
+        for k in range(size):
+            anchors[a+k] = (float(heard[b+k]["start"]), float(heard[b+k]["end"]))
+    if len(anchors) < 0.6 * len(tokens):
+        raise ValueError(f"Only {len(anchors)}/{len(tokens)} script words matched")
+    print(f"Matched {len(anchors)}/{len(tokens)} script words")
+    starts = [None] * len(tokens)
+    for i, (start, _) in anchors.items():
+        starts[i] = start
+    points = [(-1, 0.0)] + [(i, starts[i]) for i in sorted(anchors)] + [(len(tokens), length)]
+    for (left, lo), (right, hi) in zip(points, points[1:]):
+        for i in range(left+1, right):
+            starts[i] = lo + (hi-lo) * (i-left) / (right-left)
+    result = []
+    for i, word in enumerate(tokens):
+        limit = starts[i+1] if i+1 < len(tokens) else length
+        end = min(anchors[i][1], limit) if i in anchors else limit
+        result.append({"word": word, "start": starts[i], "end": end})
+    return result
+
+
+def write_ass(sentences, words, path, length, keywords):
     lines = [
         "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920",
         "WrapStyle: 2", "", "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         "Style: Sub,Arial,80,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,60,60,420,1",
         "", "[Events]", "Format: Layer, Start, End, Style, Text"]
-    chunks = list(groups(words))
+    chunks = []
+    offset = 0
+    for sentence in sentences:
+        chunks.extend(groups(words[offset:offset+len(sentence)]))
+        offset += len(sentence)
     for i, chunk in enumerate(chunks):
         start = float(chunk[0]["start"])
         end = min(length, float(chunk[-1]["end"]),
                   float(chunks[i+1][0]["start"]) if i+1 < len(chunks) else length)
         if round(end*100) <= round(start*100):
             raise ValueError("Subtitle duration is below ASS precision")
-        marked = [bool(w.get("keyword")) or norm(w["word"]) in keywords for w in chunk]
-        if not any(marked):
-            marked[max(range(len(chunk)), key=lambda j: len(norm(chunk[j]["word"])))] = True
+        marked = [norm(w["word"]) in keywords for w in chunk]
         parts = []
         for w, red in zip(chunk, marked):
             clean = re.sub(r"[{}\\\r\n]", "", w["word"]).strip()
@@ -100,6 +146,7 @@ def main():
     p.add_argument("--seconds-per-image", type=float, default=1)
     p.add_argument("--voice", required=True, type=Path)
     p.add_argument("--words", required=True, type=Path)
+    p.add_argument("--script", required=True, type=Path, help="Canonical subtitle text")
     p.add_argument("--music", type=Path)
     p.add_argument("--music-volume", type=float, default=0.1)
     p.add_argument("--keywords", default="", help="Comma-separated words to color red")
@@ -112,15 +159,17 @@ def main():
     a = p.parse_args()
     out = a.out.resolve()
     ass = (a.ass or out.with_suffix(".ass")).resolve()
-    inputs = [x.resolve() for x in (a.video, a.voice, a.words, a.music) if x]
+    inputs = [x.resolve() for x in (a.video, a.voice, a.words, a.script, a.music) if x]
     if out in inputs or ass in inputs or ass == out:
         raise ValueError("Output paths must differ from inputs")
     out.parent.mkdir(parents=True, exist_ok=True)
     ass.parent.mkdir(parents=True, exist_ok=True)
     length = duration(a.voice)
-    words = read_words(a.words, length)
+    heard = read_words(a.words, length)
+    sentences = script_sentences(a.script)
+    words = align_script([w for sentence in sentences for w in sentence], heard, length)
     keywords = {norm(w.strip()) for w in a.keywords.split(",") if w.strip()}
-    write_ass(words, ass, length, keywords)
+    write_ass(sentences, words, ass, length, keywords)
     if a.ass_only:
         print("Wrote", ass)
         return
