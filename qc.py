@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from mix import duration
-from subtitles import norm, script_sentences
+from subtitles import keyword_positions, script_sentences
 
 
 def probe(path):
@@ -46,6 +46,7 @@ def check_subtitles(path, length, script=None, keywords=None):
             boundaries.add(pos)
     phrase = None
     next_active = 0
+    color_records = []
     for line in lines:
         if not line.startswith("Dialogue:"):
             continue
@@ -82,11 +83,7 @@ def check_subtitles(path, length, script=None, keywords=None):
             next_active = 0
         if phrase != words or active != next_active:
             raise ValueError(f"Invalid active word order: {start}")
-        if keywords is not None:
-            for i, (word, color) in enumerate(zip(words, colors)):
-                wanted = "yellow" if i == active else "red" if norm(word) in keywords else "white"
-                if color != wanted:
-                    raise ValueError(f"Incorrect word color: {word}")
+        color_records.append((len(actual), colors, active))
         next_active += 1
         if next_active == len(phrase):
             single_sentence = len(phrase) == 1 and len(actual)+1 in boundaries and (
@@ -108,6 +105,17 @@ def check_subtitles(path, length, script=None, keywords=None):
         i = next((i for i, (x, y) in enumerate(zip(actual, expected)) if x != y),
                  min(len(actual), len(expected)))
         raise ValueError(f"Subtitle differs from script at word {i+1}")
+    if keywords is not None:
+        marked = set()
+        offset = 0
+        for sentence in sentences or [actual]:
+            marked.update(offset+i for i in keyword_positions(sentence, keywords))
+            offset += len(sentence)
+        for offset, colors, active in color_records:
+            for i, color in enumerate(colors):
+                wanted = "yellow" if i == active else "red" if offset+i in marked else "white"
+                if color != wanted:
+                    raise ValueError(f"Incorrect word color: {actual[offset+i]}")
     return count
 
 
@@ -167,7 +175,7 @@ def main():
         else:
             print("INFO freeze starts:", freezes)
         if a.ass:
-            keywords = ({norm(w.strip()) for w in a.keywords.split(",") if w.strip()}
+            keywords = ([w.strip() for w in a.keywords.split(",") if w.strip()]
                         if a.keywords is not None else None)
             count = check_subtitles(a.ass, ref, a.script, keywords)
             report("subtitles", True, f"{count} phrases")

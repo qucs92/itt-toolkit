@@ -17,6 +17,20 @@ def norm(word):
     return re.sub(r"[^\w]", "", unicodedata.normalize("NFC", word).casefold())
 
 
+def keyword_positions(tokens, keywords):
+    """Match complete keyword phrases against consecutive script words."""
+    normalized = [norm(w) for w in tokens]
+    positions = set()
+    for keyword in keywords:
+        phrase = [norm(w) for w in keyword.split()]
+        if not phrase or not all(phrase):
+            continue
+        for i in range(len(tokens)-len(phrase)+1):
+            if normalized[i:i+len(phrase)] == phrase:
+                positions.update(range(i, i+len(phrase)))
+    return positions
+
+
 def timestamp(t):
     cs = round(t * 100)
     return f"{cs//360000}:{cs//6000%60:02d}:{cs//100%60:02d}.{cs%100:02d}"
@@ -99,9 +113,12 @@ def write_ass(sentences, words, path, length, keywords):
         "", "[Events]", "Format: Layer, Start, End, Style, Text"]
     chunks = []
     offset = 0
+    marked = set()
     for sentence in sentences:
+        marked.update(offset+i for i in keyword_positions(sentence, keywords))
         chunks.extend(groups(words[offset:offset+len(sentence)]))
         offset += len(sentence)
+    word_offset = 0
     for i, chunk in enumerate(chunks):
         start = float(chunk[0]["start"])
         end = min(length, float(chunk[-1]["end"]),
@@ -117,10 +134,11 @@ def write_ass(sentences, words, path, length, keywords):
             for k, w in enumerate(chunk):
                 clean = re.sub(r"[{}\\\r\n]", "", w["word"]).strip()
                 color = (r"{\c&H00FFFF&}" if k == j else
-                         r"{\c&H0000FF&}" if norm(w["word"]) in keywords else
+                         r"{\c&H0000FF&}" if word_offset+k in marked else
                          r"{\c&HFFFFFF&}")
                 parts.append(color + clean + r"{\c&HFFFFFF&}")
             lines.append(f"Dialogue: 0,{timestamp(a)},{timestamp(b)},Sub,{' '.join(parts)}")
+        word_offset += len(chunk)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
 
 
@@ -175,7 +193,7 @@ def main():
     heard = read_words(a.words, length)
     sentences = script_sentences(a.script)
     words = align_script([w for sentence in sentences for w in sentence], heard, length)
-    keywords = {norm(w.strip()) for w in a.keywords.split(",") if w.strip()}
+    keywords = [w.strip() for w in a.keywords.split(",") if w.strip()]
     write_ass(sentences, words, ass, length, keywords)
     if a.ass_only:
         print("Wrote", ass)

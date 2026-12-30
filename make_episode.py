@@ -88,13 +88,16 @@ def main():
     count = len(sentences)
     shots = sorted(data.get("shots", []), key=lambda s: s["from"])
     ranges = []
+    def cards(first, last):
+        return [(n, n, None, 0) for n in range(first, last+1)]
+
     cursor = 1
     for shot in shots:
         first, last = shot["from"], shot["to"]
         if type(first) is not int or type(last) is not int or not cursor <= first <= last <= count:
             raise ValueError(f"Invalid or overlapping shot range: {shot}")
         if cursor < first:
-            ranges.append((cursor, first-1, None, 0))
+            ranges.extend(cards(cursor, first-1))
         path = resolve(shot["file"]) if shot.get("file") else None
         if path and not path.is_file():
             print("Missing shot, using card:", path)
@@ -102,10 +105,13 @@ def main():
         start = float(shot.get("source_start", 0))
         if not math.isfinite(start) or start < 0:
             raise ValueError("source_start must be nonnegative")
-        ranges.append((first, last, path, start))
+        if path is None:
+            ranges.extend(cards(first, last))
+        else:
+            ranges.append((first, last, path, start))
         cursor = last+1
     if cursor <= count:
-        ranges.append((cursor, count, None, 0))
+        ranges.extend(cards(cursor, count))
 
     cues = []
     for cue in data.get("cues", []):
@@ -131,7 +137,8 @@ def main():
             if frames <= 0:
                 raise ValueError(f"Shot has no frames: {first}-{last}")
             target = work / f"shot{i:04d}.mp4"
-            render_shot(path, target, frames, start, a.preset, f"CÂU {first}-{last}")
+            label = f"CÂU {first}" if first == last else f"CÂU {first}-{last}"
+            render_shot(path, target, frames, start, a.preset, label)
             segments.append(target.name)
         listing = work / "shots.txt"
         listing.write_text("".join(f"file '{name}'\n" for name in segments), encoding="utf-8")
