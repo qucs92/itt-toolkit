@@ -1,5 +1,8 @@
 # Roblox In This Town
 
+> Hướng hiện tại: render bằng Blender, xem AGENTS.md. Hướng dẫn Studio bên dưới là cũ.
+
+
 Chạy tại thư mục repo trên Windows. Chuẩn bị `audio/voice.wav`, `script.txt`, `story.json`, Python 3.13, ffmpeg/ffprobe và môi trường phụ đề `.venv-sub`. Các bước render cần đúng một cửa sổ Roblox Studio mở và kết nối MCP.
 
 ```powershell

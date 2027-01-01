@@ -1,4 +1,14 @@
-# Bảng việc
+# Bảng việc (hướng Blender)
+
+| # | Việc | Ai | Trạng thái |
+|---|---|---|---|
+| B1 | Câu 1: bánh bao không che mặt | Claude | Chờ script |
+| B2 | Câu 1: thấy rõ Khôi đang đi, dân không dồn sau đầu | Claude | Sau B1 |
+| B3 | Soát các mốc phụ đề nội suy (khớp 218/259) | Codex | Chờ giao |
+| B4 | Kiểm lại link và giấy phép tiếng động | Gemini | Chờ giao |
+| B5 | Kiểm kê code cũ | Antigravity | Xong |
+
+## Bảng cũ (hướng Studio, chỉ để tra)
 
 | # | Việc | Ai | Studio? | Trạng thái |
 |---|---|---|---|---|
